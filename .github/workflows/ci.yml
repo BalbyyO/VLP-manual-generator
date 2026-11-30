@@ -1,0 +1,66 @@
+name: CI Security & Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=moderate
+
+  verify-docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs-site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: docs-site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  verify-docker-airgapped:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build hardened image
+        run: docker build -t vlp-manual-generator:ci .
+      - name: Run air-gapped non-root container smoke test
+        run: |
+          DATA_TMP=$(mktemp -d)
+          docker run -d --name vlp-ci-test \
+            --network none \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+            --cap-drop ALL \
+            --cap-add CHOWN \
+            --cap-add DAC_OVERRIDE \
+            --cap-add FOWNER \
+            --cap-add SETUID \
+            --cap-add SETGID \
+            --security-opt no-new-privileges:true \
+            -v "$DATA_TMP:/data" \
+            vlp-manual-generator:ci
+          sleep 3
+          docker exec vlp-ci-test node -e "fetch('http://127.0.0.1:8080/api/health').then(r => r.json()).then(d => { if (!d.ok || d.version !== '0.3.6-beta') process.exit(1); console.log(d); })"
+          PROC_USER=$(docker exec vlp-ci-test ps -o user= -p 1 | tr -d ' ')
+          echo "PID 1 user: $PROC_USER"
+          test "$PROC_USER" = "vlp"
+          docker stop vlp-ci-test
+          docker rm vlp-ci-test
+          rm -rf "$DATA_TMP"

@@ -190,11 +190,11 @@ async function main() {
     assert(!/https?:\/\//i.test(stylesCss), 'styles.css must not reference external URLs');
   });
 
-  await check('4c. v0.3.5-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
+  await check('4c. v0.3.6-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
     const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
     const appJs = fs.readFileSync(path.join(rootDir, 'public', 'app.js'), 'utf8');
 
-    assert(indexHtml.includes('v0.3.5-beta'), 'index.html badge should display v0.3.5-beta');
+    assert(indexHtml.includes('v0.3.6-beta'), 'index.html badge should display v0.3.6-beta');
     assert(indexHtml.includes('data-owui-tab="projects"'), 'index.html user menu must include My Projects tab');
     assert(appJs.includes('buildCompactImageMap('), 'app.js must deduplicate & strip dataUrl bloat via buildCompactImageMap');
     assert(appJs.includes('parseJsonResponse('), 'app.js must safely parse non-JSON HTTP responses via parseJsonResponse');
@@ -428,7 +428,7 @@ async function main() {
       assert.strictEqual(h.status, 200);
       const healthJson = JSON.parse(h.body.toString());
       assert.strictEqual(healthJson.ok, true);
-      assert.strictEqual(healthJson.version, '0.3.5-beta');
+      assert.strictEqual(healthJson.version, '0.3.6-beta');
       assert(String(healthJson.issueUrl || '').includes('/issues/new'), '/api/health should expose GitHub issueUrl');
 
       const idx = await httpRequest(testPort, 'GET', '/');
@@ -664,7 +664,7 @@ async function main() {
       assert(!rawUsersDisk.includes('Alice Admin'), 'users.json must NOT contain plaintext name');
       assert(!rawUsersDisk.includes('aliceadmin'), 'users.json must NOT contain plaintext username');
       assert(!rawUsersDisk.includes('StrongAdminPw!1'), 'users.json must NOT contain plaintext password');
-      assert(rawUsersDisk.includes('enc:v1:') && rawUsersDisk.includes('scrypt$'), 'users.json must store AES-256-GCM PII & scrypt hashes');
+      assert((rawUsersDisk.includes('enc:v2:') || rawUsersDisk.includes('enc:v1:')) && rawUsersDisk.includes('scrypt$'), 'users.json must store AES-256-GCM PII & scrypt hashes');
 
       // Unauthenticated requests are now blocked
       const unauthSess = await httpRequest(testPort, 'GET', '/api/sessions');
@@ -999,6 +999,243 @@ async function main() {
       assert(String(badJsonRes.headers['content-type'] || '').includes('application/json'), 'Malformed JSON error must return application/json');
       const badJsonBody = JSON.parse(badJsonRes.body.toString());
       assert.strictEqual(badJsonBody.ok, false);
+    });
+
+    await check('11. v0.3.6-beta Security Hardening: Sandbox, XSS Sanitizer, CVE-2026-111497, HKDF Migration & Enforced MFA', async () => {
+      // 1. Static preview sandbox & HTML sanitization
+      const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
+      assert(/<iframe[^>]*id="vlpPreviewFrame"[^>]*sandbox="allow-same-origin"/i.test(indexHtml), '#vlpPreviewFrame must set sandbox="allow-same-origin" without allow-scripts');
+
+      const dirtyRaw = '<div>Hello <img src="x" onerror="alert(1)"><script>evil()</script><a href="javascript:steal()">link</a><iframe src="x"></iframe></div>';
+      const cleaned = VLP.sanitizeHtmlFragment(dirtyRaw);
+      assert(!cleaned.includes('<script'), 'sanitizeHtmlFragment must strip <script>');
+      assert(!cleaned.includes('onerror='), 'sanitizeHtmlFragment must strip inline event handlers');
+      assert(!cleaned.includes('javascript:'), 'sanitizeHtmlFragment must strip javascript: URIs');
+      assert(!cleaned.includes('<iframe'), 'sanitizeHtmlFragment must strip <iframe>');
+
+      const rawNodeHtml = VLP.generateNodeHtml({ mode: 'raw', rawHtml: dirtyRaw }, { imageMode: 'preview' });
+      assert(!rawNodeHtml.includes('<script') && !rawNodeHtml.includes('onerror='), 'generateNodeHtml(raw) must sanitize active script vectors');
+
+      const standalone = VLP.generateStandaloneManualHtml({
+        name: 'Sec Test',
+        defaultLanguageCode: 'en',
+        contentNodes: [{ id: 'n-raw', title: 'Raw', mode: 'raw', rawHtml: dirtyRaw, children: [] }]
+      });
+      assert(!standalone.includes('evil()') && !standalone.includes('onerror='), 'Standalone HTML must sanitize node content');
+      assert(standalone.includes('Toggle Dark Mode'), 'Standalone HTML must preserve student topbar toggle');
+
+      // 2. Parser DoS guards: PNG dimension bomb & XML depth cap
+      const fakeHugePng = Buffer.from('89504e470d0a1a0a0000000d494844520000ffff0000ffff0802000000000000000000000449444154789c63000000020001', 'hex');
+      const pdfWithHugePng = VLP.generateManualPdfBuffer({
+        name: 'HugePngTest',
+        contentNodes: [{
+          id: 'p1',
+          title: 'Step',
+          mode: 'steps',
+          stepsData: { sectionTitle: 'S', introText: '', steps: [{ id: 's1', instruction: 'Test', images: [{ src: './images/huge.png', alt: 'Huge' }] }] }
+        }]
+      }, { resolvedImages: { './images/huge.png': fakeHugePng } });
+      assert(pdfWithHugePng.toString('latin1').startsWith('%PDF-1.4'), 'PDF generator must safely skip oversized PNG IHDR without OOM');
+
+      const deepXml = '<Manual><contentNodes>' + '<ContentNode><children>'.repeat(70) + '</children></ContentNode>'.repeat(70) + '</contentNodes></Manual>';
+      assert.throws(() => VLP.parseXmlToManual(deepXml), /maximum nesting depth/i, 'Deep XML must throw depth error');
+
+      // 3. Security headers, /api/health minimization, CSRF Origin check, CVE-2026-111497 compression block & scoped body limits
+      const healthRes = await httpRequest(testPort, 'GET', '/api/health');
+      assert.strictEqual(healthRes.status, 200);
+      assert(!healthRes.headers['x-powered-by'], 'X-Powered-By header must be disabled');
+      assert(String(healthRes.headers['content-security-policy'] || '').includes("script-src 'self'"), 'CSP header must be present');
+      assert.strictEqual(healthRes.headers['cross-origin-opener-policy'], 'same-origin');
+      assert.strictEqual(healthRes.headers['cross-origin-resource-policy'], 'same-origin');
+      const healthJson = JSON.parse(healthRes.body.toString());
+      assert.strictEqual(healthJson.dataDir, undefined, '/api/health must not disclose dataDir');
+      assert.strictEqual(healthJson.port, undefined, '/api/health must not disclose internal port');
+
+      const aliceLogin = await httpRequest(testPort, 'POST', '/api/auth/login', {
+        identifier: 'alice@lab.local',
+        password: 'StrongAdminPw!1'
+      });
+      assert.strictEqual(aliceLogin.status, 200);
+      const aliceJson = JSON.parse(aliceLogin.body.toString());
+      assert.strictEqual(aliceJson.token, undefined, 'Login JSON must not expose HttpOnly session token');
+      const aliceCookie = aliceLogin.headers['set-cookie'].map((c) => c.split(';')[0]).join('; ');
+
+      const csrfRes = await httpRequest(testPort, 'POST', '/api/sessions/save', { name: 'Evil', state: {} }, {
+        Cookie: aliceCookie,
+        Origin: 'https://evil.example'
+      });
+      assert.strictEqual(csrfRes.status, 403, 'Cross-origin POST with cookie must be blocked');
+
+      const compressedRes = await httpRequest(testPort, 'POST', '/api/auth/login', '{"identifier":"x"}', {
+        'Content-Encoding': 'br',
+        'Content-Type': 'application/json'
+      });
+      assert.strictEqual(compressedRes.status, 415, 'Compressed request body must be rejected (CVE-2026-111497 mitigation)');
+
+      const bigUnauthRes = await httpRequest(testPort, 'POST', '/api/auth/login', { pad: 'A'.repeat(80000) });
+      assert.strictEqual(bigUnauthRes.status, 413, 'Unauthenticated /api/auth/* body must be capped at 64kb');
+
+      // 4. Image validation, SVG sanitization + sandbox CSP, and non-overwrite collision protection
+      const badImgRes = await httpRequest(testPort, 'POST', '/api/images', {
+        filename: 'not-an-image.png',
+        dataUrl: 'data:image/png;base64,' + Buffer.from('not a real png payload').toString('base64')
+      }, { Cookie: aliceCookie });
+      assert.strictEqual(badImgRes.status, 400, 'Invalid image magic bytes must be rejected');
+
+      const dirtySvg = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>steal()</script><circle cx="5" cy="5" r="4"/></svg>';
+      const svgRes = await httpRequest(testPort, 'POST', '/api/images', {
+        filename: 'icon.svg',
+        dataUrl: 'data:image/svg+xml;base64,' + Buffer.from(dirtySvg, 'utf8').toString('base64')
+      }, { Cookie: aliceCookie });
+      assert.strictEqual(svgRes.status, 200);
+      const svgJson = JSON.parse(svgRes.body.toString());
+      const fetchedSvg = await httpRequest(testPort, 'GET', svgJson.previewUrl, null, { Cookie: aliceCookie });
+      assert.strictEqual(fetchedSvg.status, 200);
+      assert(!fetchedSvg.body.toString('utf8').includes('<script') && !fetchedSvg.body.toString('utf8').includes('onload='), 'Uploaded SVG must be sanitized');
+      assert(String(fetchedSvg.headers['content-security-policy'] || '').includes('sandbox'), '/api/images/* must set sandbox CSP');
+
+      // Attempt to overwrite test-img.png with different valid PNG bytes -> must get new UUID filename, preserving original
+      const origPngPath = path.join(tmpDataDir, 'images', 'test-img.png');
+      const origPngHash = crypto.createHash('sha256').update(fs.readFileSync(origPngPath)).digest('hex');
+      const diffPng = Buffer.from('89504e470d0a1a0a0000000d494844520000000200000002080600000072b60d240000000e49444154789c636000020000000500010d0a2db40000000049454e44ae426082', 'hex');
+      const collideRes = await httpRequest(testPort, 'POST', '/api/images', {
+        filename: 'test-img.png',
+        dataUrl: 'data:image/png;base64,' + diffPng.toString('base64')
+      }, { Cookie: aliceCookie });
+      assert.strictEqual(collideRes.status, 200);
+      const collideJson = JSON.parse(collideRes.body.toString());
+      assert.notStrictEqual(collideJson.filename, 'test-img.png', 'Colliding image upload must not overwrite existing file');
+      assert.strictEqual(crypto.createHash('sha256').update(fs.readFileSync(origPngPath)).digest('hex'), origPngHash, 'Original image bytes must remain intact');
+
+      // 5. HKDF enc:v2: verification + seamless enc:v1: legacy account upgrade
+      const usersDisk = fs.readFileSync(path.join(tmpDataDir, 'users.json'), 'utf8');
+      assert(usersDisk.includes('enc:v2:') && !usersDisk.includes('enc:v1:'), 'New accounts must use HKDF enc:v2:');
+
+      const masterKey = Buffer.from(fs.readFileSync(path.join(tmpDataDir, '.secret_key'), 'utf8').trim(), 'hex');
+      function encV1(txt) {
+        const iv = crypto.randomBytes(12);
+        const c = crypto.createCipheriv('aes-256-gcm', masterKey, iv);
+        c.setAAD(Buffer.from('vlp-pii-v1', 'utf8'));
+        const e = Buffer.concat([c.update(txt, 'utf8'), c.final()]);
+        return 'enc:v1:' + iv.toString('hex') + ':' + c.getAuthTag().toString('hex') + ':' + e.toString('hex');
+      }
+      function idxV1(txt) {
+        return crypto.createHmac('sha256', masterKey).update('idx:' + txt.toLowerCase(), 'utf8').digest('hex');
+      }
+      const legSalt = crypto.randomBytes(32);
+      const legHash = 'scrypt$' + legSalt.toString('hex') + '$' + crypto.scryptSync('LegacyPw!123', legSalt, 64, { N: 16384, r: 8, p: 1 }).toString('hex');
+      const usersArr = JSON.parse(usersDisk);
+      usersArr.push({
+        id: 'legacy-v1-user',
+        nameEnc: encV1('Legacy Author'),
+        emailEnc: encV1('legacy@lab.local'),
+        usernameEnc: encV1('legacyuser'),
+        emailIndex: idxV1('legacy@lab.local'),
+        usernameIndex: idxV1('legacyuser'),
+        passwordHash: legHash,
+        role: 'user',
+        groupId: '',
+        apiKeyHash: '',
+        mfaEnabled: false,
+        mfaSecretEnc: '',
+        sessionVersion: 1,
+        createdAt: new Date().toISOString(),
+        lastActiveAt: ''
+      });
+      fs.writeFileSync(path.join(tmpDataDir, 'users.json'), JSON.stringify(usersArr, null, 2));
+
+      const legLogin = await httpRequest(testPort, 'POST', '/api/auth/login', {
+        identifier: 'legacy@lab.local',
+        password: 'LegacyPw!123'
+      });
+      assert.strictEqual(legLogin.status, 200, 'Legacy v1 account must sign in seamlessly');
+      const upgradedUsers = JSON.parse(fs.readFileSync(path.join(tmpDataDir, 'users.json'), 'utf8'));
+      const upgradedLeg = upgradedUsers.find((u) => u.id === 'legacy-v1-user');
+      assert(upgradedLeg.emailEnc.startsWith('enc:v2:'), 'Legacy v1 user PII must upgrade to enc:v2: on login');
+
+      // 6. TOTP anti-replay, step-up auth on API key & MFA disable, enforced requireMfa, logout revocation & lockout guard
+      const bobLogin1 = await httpRequest(testPort, 'POST', '/api/auth/login', {
+        identifier: 'bobstu',
+        password: 'StudentPw!234'
+      });
+      assert.strictEqual(bobLogin1.status, 403);
+      // Use TOTP helper on Bob's secret by reading decrypted secret via MFA re-setup? Wait: we already tested Bob's MFA in check 8; let's enroll Alice MFA cleanly here!
+      const aliceMfaSetup = await httpRequest(testPort, 'POST', '/api/auth/mfa/setup', {}, { Cookie: aliceCookie });
+      assert.strictEqual(aliceMfaSetup.status, 200);
+      const aliceSecret = JSON.parse(aliceMfaSetup.body.toString()).secret;
+      function genTotp(secretB32) {
+        const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+        let bits = 0, val = 0;
+        const bytes = [];
+        for (const ch of secretB32.toUpperCase()) {
+          const i = alpha.indexOf(ch);
+          if (i < 0) continue;
+          val = (val << 5) | i; bits += 5;
+          if (bits >= 8) { bytes.push((val >>> (bits - 8)) & 255); bits -= 8; }
+        }
+        const ctr = Math.floor(Date.now() / 30000);
+        const msg = Buffer.alloc(8);
+        msg.writeUInt32BE(Math.floor(ctr / 0x100000000), 0);
+        msg.writeUInt32BE(ctr >>> 0, 4);
+        const hmac = crypto.createHmac('sha1', Buffer.from(bytes)).update(msg).digest();
+        const off = hmac[hmac.length - 1] & 0x0f;
+        const bin = ((hmac[off] & 0x7f) << 24) | ((hmac[off + 1] & 0xff) << 16) | ((hmac[off + 2] & 0xff) << 8) | (hmac[off + 3] & 0xff);
+        return String(bin % 1000000).padStart(6, '0');
+      }
+      const aliceCode = genTotp(aliceSecret);
+      const aliceMfaEn = await httpRequest(testPort, 'POST', '/api/auth/mfa/enable', { code: aliceCode }, { Cookie: aliceCookie });
+      assert.strictEqual(aliceMfaEn.status, 200);
+
+      const aliceLoginMfa1 = await httpRequest(testPort, 'POST', '/api/auth/login', {
+        identifier: 'alice@lab.local',
+        password: 'StrongAdminPw!1',
+        totpCode: aliceCode
+      });
+      assert.strictEqual(aliceLoginMfa1.status, 200);
+      const aliceMfaCookie = aliceLoginMfa1.headers['set-cookie'].map((c) => c.split(';')[0]).join('; ');
+
+      const aliceReplay = await httpRequest(testPort, 'POST', '/api/auth/login', {
+        identifier: 'alice@lab.local',
+        password: 'StrongAdminPw!1',
+        totpCode: aliceCode
+      });
+      assert.strictEqual(aliceReplay.status, 401, 'Replaying same TOTP code on login must be rejected');
+
+      // Step-up password check on API key & MFA disable
+      const apiKeyNoPw = await httpRequest(testPort, 'POST', '/api/auth/api-key', {}, { Cookie: aliceMfaCookie });
+      assert.strictEqual(apiKeyNoPw.status, 400, 'API key generation without currentPassword must fail');
+      const apiKeyOk = await httpRequest(testPort, 'POST', '/api/auth/api-key', { currentPassword: 'StrongAdminPw!1' }, { Cookie: aliceMfaCookie });
+      assert.strictEqual(apiKeyOk.status, 200);
+
+      const mfaDisNoPw = await httpRequest(testPort, 'POST', '/api/auth/mfa/disable', {}, { Cookie: aliceMfaCookie });
+      assert.strictEqual(mfaDisNoPw.status, 400, 'Disabling MFA without currentPassword must fail');
+
+      // Enforce requireMfa server-side & Admin enableLoginForm lockout guard
+      const lockTry = await httpRequest(testPort, 'PUT', '/api/admin/auth-config', {
+        enableLoginForm: false,
+        requireMfa: true
+      }, { Cookie: aliceMfaCookie });
+      assert.strictEqual(lockTry.status, 200);
+      assert.strictEqual(JSON.parse(lockTry.body.toString()).config.enableLoginForm, true, 'enableLoginForm must stay true to prevent admin lockout');
+
+      // Carol (no MFA enrolled) must be blocked by requireMfa until enrolled
+      const carolReLogin = await httpRequest(testPort, 'POST', '/api/auth/login', {
+        identifier: 'carol@lab.local',
+        password: 'CarolPassword!99'
+      });
+      assert.strictEqual(carolReLogin.status, 200);
+      const carolCookie2 = carolReLogin.headers['set-cookie'].map((c) => c.split(';')[0]).join('; ');
+      const carolBlocked = await httpRequest(testPort, 'GET', '/api/projects', null, { Cookie: carolCookie2 });
+      assert.strictEqual(carolBlocked.status, 403);
+      assert.strictEqual(JSON.parse(carolBlocked.body.toString()).mfaEnrollmentRequired, true, 'requireMfa must block unenrolled users server-side');
+
+      // Logout must revoke session server-side
+      const legCookie = legLogin.headers['set-cookie'].map((c) => c.split(';')[0]).join('; ');
+      await httpRequest(testPort, 'POST', '/api/auth/logout', {}, { Cookie: legCookie });
+      const postLogoutStatus = await httpRequest(testPort, 'GET', '/api/auth/status', null, { Cookie: legCookie });
+      assert.strictEqual(JSON.parse(postLogoutStatus.body.toString()).authenticated, false);
+      const postLogoutSession = await httpRequest(testPort, 'GET', '/api/sessions', null, { Cookie: legCookie });
+      assert.strictEqual(postLogoutSession.status, 401, 'Logged-out session token must be rejected server-side');
     });
   } finally {
     serverProc.kill();

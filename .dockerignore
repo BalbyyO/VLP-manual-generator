@@ -2,7 +2,10 @@ node_modules
 data
 npm-debug.log*
 .git
+.gitattributes
 .gitignore
+.github
 test
 docs-site
 .playwright-cli
+*.tar

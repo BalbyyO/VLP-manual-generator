@@ -31,7 +31,7 @@ Click your **Account pill** in the top-right corner of the header to open the Se
   - **Shared Team Manuals**: Publish a manual snapshot to `/data/shared-sessions/` so other instructors on the host can load or collaborate from a shared baseline.
   - **JSON Backups**: Export or import portable `.json` project files for offline archival.
 - **Data Controls**: Inspect browser `IndexedDB` autosave status or clear local cache safely.
-- **About**: View version info (`v0.3.5-beta`), security architecture summary, and **Report Bug on GitHub**.
+- **About**: View version info (`v0.3.6-beta`), security architecture summary, and **Report Bug on GitHub**.
 
 ### Admin &bull; System Tabs (Administrators Only)
 
@@ -47,7 +47,7 @@ Click your **Account pill** in the top-right corner of the header to open the Se
 
 | Control | Implementation |
 | --- | --- |
-| **Password Hashing** | Per-user 32-byte CSPRNG salt + `crypto.scryptSync` (`N=16384, r=8, p=1`, 64-byte key) verified via `crypto.timingSafeEqual`. |
-| **PII & Secret Encryption** | Names, emails, usernames, MFA secrets, LDAP bind passwords, and OAuth client secrets are encrypted on disk using **AES-256-GCM**. |
-| **Blind Lookup Indexes** | Email and username lookups use keyed **HMAC-SHA256** blind indexes so plaintext PII never appears in `/data/users.json`. |
-| **Session Cookies** | HMAC-SHA256 signed `HttpOnly; SameSite=Strict` cookies with server-side `sessionVersion` revocation and brute-force login throttling (`HTTP 429`). |
+| **Password Hashing** | Per-user 32-byte CSPRNG salt + async `crypto.scrypt` (`N=16384, r=8, p=1`, 64-byte key) verified via `crypto.timingSafeEqual` with mutex-serialized user-store updates. |
+| **HKDF & PII Encryption** | Separate **HKDF-SHA256** subkeys (`enc:v2:`) isolate AES-256-GCM PII & secret encryption (with `vlp-pii-v2` AAD and automatic `enc:v1:` migration), blind indexes, API keys, and session tokens. |
+| **Enforced MFA & Step-Up** | Server-enforced `requireMfa`, password step-up confirmation to disable MFA or mint API keys, TOTP replay blocking, and logout token revocation. |
+| **Sandboxed Preview & Uploads** | `#vlpPreviewFrame` locked with `sandbox="allow-same-origin"` (no scripts), active-script sanitization on raw HTML/SVGs, magic-byte image checks, and strict CSP/CSRF headers. |

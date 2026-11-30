@@ -2350,7 +2350,21 @@
     renderTemplatesModalBody(focusGuideId);
   }
 
+  function isMfaEnrollmentBlocked() {
+    return Boolean(
+      state.publicConfig &&
+      state.publicConfig.requireMfa &&
+      state.currentUser &&
+      state.currentUser.role !== 'pending' &&
+      !state.currentUser.mfaEnabled
+    );
+  }
+
   function closeModal(id) {
+    if (id === 'accountAdminModal' && isMfaEnrollmentBlocked()) {
+      showToast('Administrator requires enabling Authenticator MFA before accessing the workspace', true);
+      return;
+    }
     $(id).classList.remove('open');
   }
 
@@ -3528,7 +3542,7 @@
 
     document.querySelectorAll('.modal-backdrop').forEach(function (bd) {
       bd.addEventListener('click', function (e) {
-        if (e.target === bd) bd.classList.remove('open');
+        if (e.target === bd) closeModal(bd.id);
       });
     });
 
@@ -3902,23 +3916,68 @@
     secMfa.textContent = 'Multi-Factor Authentication (Offline TOTP)';
     body.appendChild(secMfa);
 
+    if (isMfaEnrollmentBlocked()) {
+      const mfaWarn = document.createElement('div');
+      mfaWarn.className = 'owui-banner-warn';
+      mfaWarn.style.marginBottom = '10px';
+      mfaWarn.innerHTML = '<span><strong>MFA Enrollment Required:</strong> Your administrator requires TOTP authentication before you can access manuals or APIs.</span>';
+      body.appendChild(mfaWarn);
+    }
+
     const mfaHost = document.createElement('div');
     if (user.mfaEnabled) {
       mfaHost.innerHTML = '<div class="muted-hint" style="margin-bottom:8px;">TOTP Authenticator is <strong>enabled</strong> on your account.</div>';
+      const policyLocked = Boolean(state.publicConfig && state.publicConfig.requireMfa && user.role !== 'admin');
+      if (policyLocked) {
+        const lockNote = document.createElement('div');
+        lockNote.className = 'owui-row-desc';
+        lockNote.style.marginBottom = '8px';
+        lockNote.textContent = 'MFA cannot be disabled while required by administrator policy.';
+        mfaHost.appendChild(lockNote);
+      }
+      const disRow = document.createElement('div');
+      disRow.style.display = 'flex';
+      disRow.style.gap = '8px';
+      disRow.style.alignItems = 'center';
+      disRow.style.flexWrap = 'wrap';
+
+      const disPwIn = document.createElement('input');
+      disPwIn.id = 'mfaDisablePwInput';
+      disPwIn.className = 'owui-input';
+      disPwIn.type = 'password';
+      disPwIn.style.maxWidth = '260px';
+      disPwIn.placeholder = 'Current password to disable MFA';
+      disPwIn.disabled = policyLocked;
+
       const btnDis = document.createElement('button');
       btnDis.type = 'button';
       btnDis.className = 'btn btn-sm btn-red';
       btnDis.textContent = 'Disable Authenticator';
+      btnDis.disabled = policyLocked;
       btnDis.addEventListener('click', async function () {
-        const res = await fetch('/api/auth/mfa/disable', { method: 'POST' });
-        const d = await res.json();
-        if (res.ok && d.ok) {
-          state.currentUser = d.user;
-          showToast('TOTP disabled');
-          renderOwuiTab('account');
+        const curPw = disPwIn.value;
+        if (!curPw) {
+          showToast('Enter your current password to disable MFA', true);
+          disPwIn.focus();
+          return;
         }
+        const res = await fetch('/api/auth/mfa/disable', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword: curPw })
+        });
+        const d = await parseJsonResponse(res).catch(function () { return {}; });
+        if (!res.ok || !d.ok) {
+          showToast(d.error || 'Failed to disable MFA', true);
+          return;
+        }
+        state.currentUser = d.user;
+        showToast('TOTP disabled');
+        renderOwuiTab('account');
       });
-      mfaHost.appendChild(btnDis);
+      disRow.appendChild(disPwIn);
+      disRow.appendChild(btnDis);
+      mfaHost.appendChild(disRow);
     } else {
       const btnSetup = document.createElement('button');
       btnSetup.type = 'button';
@@ -4000,9 +4059,15 @@
           });
           const ed = await er.json();
           if (!er.ok || !ed.ok) { showToast(ed.error || 'Verification failed', true); return; }
+          const wasBlocked = state.authLocked;
           state.currentUser = ed.user;
           showToast('Two-Factor Authentication enabled!');
-          renderOwuiTab('account');
+          if (wasBlocked) {
+            $('accountAdminModal').classList.remove('open');
+            await checkAuthAndLoadWorkspace();
+          } else {
+            renderOwuiTab('account');
+          }
         });
         box.appendChild(codeInput);
         box.appendChild(verifyBtn);
@@ -4025,6 +4090,13 @@
       keyRow.style.alignItems = 'center';
       keyRow.style.flexWrap = 'wrap';
 
+      const keyPwIn = document.createElement('input');
+      keyPwIn.id = 'apiKeyPwInput';
+      keyPwIn.className = 'owui-input';
+      keyPwIn.type = 'password';
+      keyPwIn.style.maxWidth = '220px';
+      keyPwIn.placeholder = 'Confirm current password';
+
       const keyOut = document.createElement('input');
       keyOut.className = 'owui-input textarea-mono';
       keyOut.readOnly = true;
@@ -4036,13 +4108,26 @@
       genBtn.className = 'btn btn-sm btn-blue';
       genBtn.textContent = user.hasApiKey ? 'Rotate API Key' : 'Generate API Key';
       genBtn.addEventListener('click', async function () {
-        const res = await fetch('/api/auth/api-key', { method: 'POST' });
-        const d = await res.json();
-        if (res.ok && d.ok) {
-          keyOut.value = d.apiKey;
-          state.currentUser.hasApiKey = true;
-          showToast('New API key created (copy it now)');
+        const curPw = keyPwIn.value;
+        if (!curPw) {
+          showToast('Enter your current password to generate an API key', true);
+          keyPwIn.focus();
+          return;
         }
+        const res = await fetch('/api/auth/api-key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ currentPassword: curPw })
+        });
+        const d = await parseJsonResponse(res).catch(function () { return {}; });
+        if (!res.ok || !d.ok) {
+          showToast(d.error || 'Failed to generate API key', true);
+          return;
+        }
+        keyPwIn.value = '';
+        keyOut.value = d.apiKey;
+        state.currentUser.hasApiKey = true;
+        showToast('New API key created (copy it now)');
       });
 
       const revBtn = document.createElement('button');
@@ -4057,6 +4142,7 @@
         showToast('API key revoked');
       });
 
+      keyRow.appendChild(keyPwIn);
       keyRow.appendChild(keyOut);
       keyRow.appendChild(genBtn);
       keyRow.appendChild(revBtn);
@@ -4507,9 +4593,9 @@
       return;
     }
 
-    const title = '[v0.3.5-beta] Bug Report: ';
+    const title = '[v0.3.6-beta] Bug Report: ';
     const envLines = [
-      '**Version:** v0.3.5-beta',
+      '**Version:** v0.3.6-beta',
       '**Browser Viewport:** ' + window.innerWidth + 'x' + window.innerHeight,
       '**UI Theme:** ' + state.uiTheme + ' | **Preview Theme:** ' + state.previewTheme,
       '',
@@ -4531,15 +4617,15 @@
 
   function renderOwuiAboutTab(body) {
     body.innerHTML =
-      '<div class="owui-section-title">VLP Manual HTML Formatter &amp; XML Builder (v0.3.5-beta)</div>' +
+      '<div class="owui-section-title">VLP Manual HTML Formatter &amp; XML Builder (v0.3.6-beta)</div>' +
       '<p class="owui-row-desc" style="font-size:12.5px; line-height:1.55;">100% air-gapped, deterministic authoring studio supporting VLP HTML5/XML packages, Student Exports (.pdf, .html, .mdx, .rtf), and multi-user local accounts.</p>' +
       '<div style="margin:10px 0 6px;"><button type="button" id="btnAboutReportBug" class="btn btn-sm btn-blue">Report Bug on GitHub</button></div>' +
       '<div class="owui-section-title">PII &amp; Credential Security Architecture</div>' +
       '<ul style="font-size:12.5px; color:var(--app-text); line-height:1.65; padding-left:18px;">' +
-      '<li><strong>Password Storage:</strong> Salted <code>scrypt</code> (32-byte random salt, N=16384, r=8, p=1) verified with constant-time <code>timingSafeEqual</code>.</li>' +
-      '<li><strong>PII Encryption at Rest:</strong> Names, emails, usernames, OAuth secrets, and LDAP bind credentials encrypted on disk via <strong>AES-256-GCM</strong> with per-record random IV &amp; authentication tag.</li>' +
-      '<li><strong>Blind Lookup Indexes:</strong> Email &amp; username uniqueness checked using keyed <strong>HMAC-SHA256</strong> blind indexes without exposing plaintext PII.</li>' +
-      '<li><strong>Session Security:</strong> HMAC-SHA256 signed <code>HttpOnly; SameSite=Strict</code> session cookies with password/role-change session version revocation and login brute-force throttling.</li>' +
+      '<li><strong>Password Storage:</strong> Async salted <code>scrypt</code> (32-byte random salt, N=16384, r=8, p=1) verified with constant-time <code>timingSafeEqual</code>.</li>' +
+      '<li><strong>HKDF-SHA256 Domain Separation &amp; AES-256-GCM:</strong> Separate derived subkeys isolate PII encryption (<code>enc:v2:</code> with AAD), blind indexes, API keys, and session tokens.</li>' +
+      '<li><strong>Enforced MFA, Step-Up Auth &amp; Anti-Replay:</strong> Server-enforced <code>requireMfa</code>, password confirmation to disable MFA or mint API keys, TOTP replay blocking, and logout session revocation.</li>' +
+      '<li><strong>Sandboxed Preview &amp; Upload Defense:</strong> <code>sandbox="allow-same-origin"</code> iframe (no script execution), active-script HTML/SVG sanitization, magic-byte image checks, and strict CSP/CSRF headers.</li>' +
       '</ul>';
     const bugBtn = $('btnAboutReportBug');
     if (bugBtn) bugBtn.addEventListener('click', openBugReport);
@@ -4788,7 +4874,7 @@
       { value: 'admin', label: 'admin' }
     ]);
     const cDefaultGrp = makeOwuiSelectRow('Default Group', 'Group assigned to new users by default.', cfg.defaultGroupId || '', groupOpts);
-    const cLoginForm = makeOwuiSwitchRow('Login Form', 'Show email and password sign-in on the login page. Set up SSO or LDAP before disabling. Disabling also blocks local sign-ups; password API access is unchanged.', cfg.enableLoginForm !== false);
+    const cLoginForm = makeOwuiSwitchRow('Login Form', 'Local password sign-in remains active in air-gapped mode to prevent administrator lockout.', true, true);
     const cSignUp = makeOwuiSwitchRow('New Sign Ups', 'Allow new users to create accounts.', cfg.enableSignUp !== false);
     const cApiKeys = makeOwuiSwitchRow('API Keys', 'Allow users to create API keys for programmatic access.', Boolean(cfg.enableApiKeys));
     const cJwtExp = makeOwuiInputField('JWT Expiration', "Valid time units: 's', 'm', 'h', 'd', 'w' or '-1' for no expiration.", cfg.jwtExpiration || '4w');
@@ -4828,8 +4914,14 @@
     // LDAP
     const s4 = document.createElement('div');
     s4.className = 'owui-section-title';
-    s4.textContent = 'LDAP';
+    s4.textContent = 'LDAP (Stored Config Preview)';
     body.appendChild(s4);
+
+    const ldapNote = document.createElement('div');
+    ldapNote.className = 'owui-row-desc';
+    ldapNote.style.marginBottom = '8px';
+    ldapNote.textContent = 'Stores encrypted LDAP configuration for enterprise deployment profiles; local air-gapped authentication remains active.';
+    body.appendChild(ldapNote);
 
     const cLdap = makeOwuiSwitchRow('LDAP', 'Allow users to authenticate with an LDAP directory.', Boolean(cfg.ldapEnabled));
     body.appendChild(cLdap.row);
@@ -4852,8 +4944,14 @@
     // OAuth / OIDC
     const s5 = document.createElement('div');
     s5.className = 'owui-section-title';
-    s5.textContent = 'OAuth / OIDC';
+    s5.textContent = 'OAuth / OIDC (Stored Config Preview)';
     body.appendChild(s5);
+
+    const oauthNote = document.createElement('div');
+    oauthNote.className = 'owui-row-desc';
+    oauthNote.style.marginBottom = '8px';
+    oauthNote.textContent = 'Stores encrypted OAuth/OIDC parameters for enterprise configuration management while local air-gapped authentication remains active.';
+    body.appendChild(oauthNote);
 
     const oauthLocked = !cfg.enableOauthPersistentConfig;
     const warnBanner = document.createElement('div');
@@ -5184,11 +5282,13 @@
       }
 
       $('authGateOverlay').classList.remove('open');
-      await loadUserWorkspace();
       if (state.publicConfig && state.publicConfig.requireMfa && !status.user.mfaEnabled) {
+        state.authLocked = true;
         openAccountAdminModal('account');
         showToast('Administrator requires enabling an Authenticator (TOTP) under Multi-Factor Authentication', true);
+        return;
       }
+      await loadUserWorkspace();
     } catch (_err) {
       // Offline fallback without API server: allow local client-only workspace
       $('authGateOverlay').classList.remove('open');

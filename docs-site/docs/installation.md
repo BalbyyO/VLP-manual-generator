@@ -5,7 +5,7 @@ title: Installation & First-Run Setup
 
 # Installation & First-Run Setup
 
-VLP Manual Generator ships as a hardened, minimal Alpine Linux container image (`alpine:latest` + Node.js runtime only, zero `npm`/`corepack`/`yarn` CLI leftovers) that runs cleanly even under `docker run --network none`.
+VLP Manual Generator ships as a hardened, non-root Alpine Linux container image (`alpine:3.24` + Node.js runtime only, running as UID/GID `10001` `vlp` with zero `npm`/`corepack`/`yarn` CLI leftovers) that runs cleanly even under `docker run --network none --read-only`.
 
 ## Option 1: Docker Compose (Recommended)
 
@@ -36,16 +36,16 @@ Open **`http://localhost:8080`** in your browser.
 
 ## Option 2: Air-Gapped `.tar` Deployment
 
-On an internet-connected machine, download `vlp-manual-generator-0.3.5-beta.tar` from the [GitHub Release page](https://github.com/BalbyyO/VLP-manual-generator/releases) and transfer it to your isolated lab network.
+On an internet-connected machine, download `vlp-manual-generator-0.3.6-beta.tar` from the [GitHub Release page](https://github.com/BalbyyO/VLP-manual-generator/releases) and transfer it to your isolated lab network.
 
 Load and run the image with zero network access:
 
 ```bash
-docker load -i vlp-manual-generator-0.3.5-beta.tar
+docker load -i vlp-manual-generator-0.3.6-beta.tar
 docker run -d --name vlp-manual-generator \
   -p 8080:8080 \
   -v "$(pwd)/data:/data" \
-  ghcr.io/balbyyo/vlp-manual-generator:0.3.5-beta
+  ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta
 ```
 
 :::info Persistent Data Volume (`/data`)

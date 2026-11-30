@@ -6,11 +6,11 @@
 
 This application converts raw text, draft notes, and legacy `content.xml` chapters into standardized, light-and-dark-mode compatible HTML5 snippets (`</> Source` ready) or complete VLP `.zip` archives (`content.xml` + `images/`)—running 100% natively without AI tools or external internet access.
 
-## Release & Pre-Packaged Docker Image (`beta 0.3.5`)
+## Release & Pre-Packaged Docker Image (`beta 0.3.6`)
 
-- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.5-beta`)
-- **GitHub Release (`beta 0.3.5`)**: [v0.3.5-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.5-beta)
-- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.5-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.5-beta/vlp-manual-generator-0.3.5-beta.tar)
+- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.6-beta`)
+- **GitHub Release (`beta 0.3.6`)**: [v0.3.6-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.6-beta)
+- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.6-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.6-beta/vlp-manual-generator-0.3.6-beta.tar)
 
 ---
 
@@ -24,8 +24,8 @@ This application converts raw text, draft notes, and legacy `content.xml` chapte
   - **First-User Admin Bootstrap**: The first registered account (or `ADMIN_EMAIL` + `ADMIN_PASSWORD` environment variables) automatically becomes Administrator; subsequent accounts sign in or register according to Admin settings.
   - **Open WebUI-Style Settings & Admin Panel**: Manage **Account** (Profile, Password, Offline TOTP MFA with scannable QR code & copyable manual setup key, API Keys), **My Projects** (save multiple manuals, switch freely, and resume each project from its last auto-saved state), **Sessions** (private snapshots, Shared Team Manuals, `.json` project backups), **Users** (create, approve pending accounts, assign roles/groups, reset passwords), **Groups**, **Authentication** (`User Access`, `Pending Accounts` custom overlay, `LDAP`, `OAuth / OIDC` config & claim mappings), and **Security Audit**.
   - **Lightweight Disk Image Persistence**: Uploaded/pasted screenshots are stored once in `/data/images/` and referenced by `/api/images/<filename>` across project saves, autosaves, and snapshots—eliminating `PayloadTooLargeError` even on large manuals with many high-resolution screenshots.
-  - **Hardened Multi-Stage Container Image**: Built on `alpine:latest` (`apk upgrade --no-cache` patching `libcrypto3`, `libssl3`, `musl`, `zlib`) with `nodejs` runtime only and zero `npm`/`npx`/`corepack`/`yarn` CLI packages in the final image to eliminate base-image npm/tar CVEs.
-  - **Encrypted PII & Hardened Sessions**: Passwords hashed via salted `scrypt` (`timingSafeEqual`), user PII & secrets encrypted at rest with `AES-256-GCM`, blind-indexed via `HMAC-SHA256`, and protected by signed `HttpOnly; SameSite=Strict` cookies and brute-force login throttling.
+  - **Hardened Non-Root Container Image**: Built on pinned `alpine:3.24` (`apk upgrade --no-cache` patching `nodejs >= 24.22.3-r0`, `brotli-libs >= 1.2.1-r0`, `libcrypto3/libssl3 >= 3.5.9-r1`, `zlib >= 1.4-r0`), running as non-root `vlp` (`10001:10001`) with `read_only`, `cap_drop: ALL`, `no-new-privileges`, and zero `npm`/`npx`/`corepack`/`yarn` CLI packages in the runtime image.
+  - **Defense-in-Depth Auth, HKDF Crypto & Sandboxed Previews**: Passwords hashed via async salted `scrypt` (`timingSafeEqual`), HKDF-SHA256 domain-separated `enc:v2:` AES-256-GCM PII & secret encryption (seamless `enc:v1:` migration), server-enforced MFA & step-up password checks, TOTP anti-replay, `sandbox="allow-same-origin"` preview isolation with deterministic active-script stripping, magic-byte image checks, `CVE-2026-111497` compressed-body blocking, and strict CSP/CSRF headers.
   - **Per-User Workspace Isolation + Shared Team Manuals**: Each user's autosave (`IndexedDB` + `/data/users/<id>/sessions/`) is isolated so up to 30 concurrent authors never overwrite each other, with optional publishing to **Shared Team Manuals**.
 - **Strict VLP Spec Compliance**: Implements the Master `<style>` block and layout rules from `vlp-manual-html-formatter.txt` (Course Overview `.course-overview`, Procedural Steps `.lab-wrapper`, `.purpose-card`, `.lab-note`, and semantic inline tags).
 - **Custom Color Theme Swatches Dropdown (Figma Color Combinations)**: Interactive top-bar swatch picker showing multi-dot color previews for all 8 Light/Dark-compatible palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, `Emerald & Mint`, `Royal Indigo & Violet`, `Amber Gold & Obsidian`, `Teal & Coral`, `Rose & Burgundy`, `Cyber Cyan & Neon Slate`) that restyle both the Editor UI and generated HTML `<style>` tokens.
@@ -68,7 +68,7 @@ flowchart LR
 | **Templates & Button Guide** | Opens the 3-tab modal (**Pre-Made Templates**, **What Every Button Does**, and **Reference Manuals** with **Load Annex B** / **Load Annex C**). Shows the **Button Demo Guide** automatically on startup unless **Do not show this guide automatically on startup** is checked. |
 | **Import XML / ZIP** | Imports an existing VLP `content.xml` or `.zip` manual package (including `./images/*`). |
 | **Export ▾** submenu | Unified dropdown containing **Scope** (`Full Manual` / `Current Page`), **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, and student exports (`.pdf`, `.html`, `.mdx`, `.rtf`, **Print / Save PDF...**). |
-| **Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.5-beta`, viewport, and theme info) directly from the top bar or **Account & Admin → About**. |
+| **Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.6-beta`, viewport, and theme info) directly from the top bar or **Account & Admin → About**. |
 | **Account / Admin Pill** | Opens the Open WebUI-style Settings & Admin panel (`Account`, **`My Projects`** for multi-manual workspaces, **`Sessions`** for private snapshots / Shared Team Manuals / `.json` backups, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`). |
 | **Mobile / Zoom Pane Tabs** (`Structure \| Editor \| Preview`) | Appears automatically on narrow screens (`<= 1024px`) or high browser zoom so each pane remains full-width and usable without horizontal clipping. |
 
@@ -192,12 +192,27 @@ services:
     environment:
       - PORT=8080
       - DATA_DIR=/data
-      # Optional: pre-seed Administrator credentials & master PII encryption key
-      # - APP_SECRET_KEY=replace-with-random-64-char-secret
+      # Optional: pre-seed Administrator credentials & master PII encryption key (>= 32 chars)
+      # - APP_SECRET_KEY=replace-with-random-64-char-secret-at-least-32-chars
       # - ADMIN_EMAIL=admin@lab.local
       # - ADMIN_PASSWORD=StrongPassword123!
+      # - TRUST_PROXY=false
     volumes:
       - ./data:/data
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETUID
+      - SETGID
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    pids_limit: 256
     restart: unless-stopped
 ```
 
@@ -209,20 +224,20 @@ docker compose up -d
 
 Open **`http://localhost:8080`** in your browser. On first launch, create the Administrator account (or configure `ADMIN_EMAIL` / `ADMIN_PASSWORD`). User accounts, encrypted PII, sessions, and uploaded screenshots persist across container restarts in `./data` (mapped to `/data` inside the container).
 
-### Option 2: Air-Gapped Transfer (`beta 0.3.5` Tarball)
+### Option 2: Air-Gapped Transfer (`beta 0.3.6` Tarball)
 
-Download `vlp-manual-generator-0.3.5-beta.tar` from the [**beta 0.3.5** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.5-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
+Download `vlp-manual-generator-0.3.6-beta.tar` from the [**beta 0.3.6** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.6-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
 
 ```bash
-docker load -i vlp-manual-generator-0.3.5-beta.tar
-docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.3.5-beta
+docker load -i vlp-manual-generator-0.3.6-beta.tar
+docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta
 ```
 
 To build and export the tarball yourself from source:
 
 ```bash
-docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.3.5-beta .
-docker save -o vlp-manual-generator-0.3.5-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.3.5-beta
+docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta .
+docker save -o vlp-manual-generator-0.3.6-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta
 ```
 
 ### Option 3: Local Node.js & Automated Tests

@@ -830,6 +830,78 @@
   }
 
   /**
+   * Deterministically strips active script execution vectors from untrusted or
+   * legacy HTML fragments while preserving VLP layout markup and <style> CSS.
+   */
+  function sanitizeHtmlFragment(html) {
+    if (html == null) return '';
+    let s = String(html);
+    if (!s.trim()) return s;
+
+    // 1. Strip dangerous active elements (including unclosed tags)
+    s = s.replace(/<script\b[\s\S]*?(?:<\/script\s*>|$)/gi, '');
+    s = s.replace(/<iframe\b[\s\S]*?(?:<\/iframe\s*>|\/?>|$)/gi, '');
+    s = s.replace(/<object\b[\s\S]*?(?:<\/object\s*>|\/?>|$)/gi, '');
+    s = s.replace(/<applet\b[\s\S]*?(?:<\/applet\s*>|\/?>|$)/gi, '');
+    s = s.replace(/<foreignobject\b[\s\S]*?(?:<\/foreignobject\s*>|\/?>|$)/gi, '');
+    s = s.replace(/<(?:embed|base|meta)\b[^>]*>/gi, '');
+    s = s.replace(/<\/?(?:form)\b[^>]*>/gi, '');
+
+    // 2. Neutralize legacy CSS expression() and javascript:/vbscript: urls inside <style> blocks
+    s = s.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi, function (_, open, css, close) {
+      const cleanCss = css
+        .replace(/expression\s*\(/gi, '/*blocked*/(')
+        .replace(/(?:javascript|vbscript)\s*:/gi, 'blocked:');
+      return open + cleanCss + close;
+    });
+
+    // 3. Strip inline on* event handlers and dangerous URI schemes inside tag attributes
+    s = s.replace(/<([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[^>]*|\/[^>]*)?)>/g, function (_, tagName, rawAttrs) {
+      if (!rawAttrs) return '<' + tagName + '>';
+      let attrs = rawAttrs;
+      // Remove inline event handlers (preceded by whitespace or '/')
+      attrs = attrs.replace(/(^|[\s/])on[a-z0-9_-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '$1');
+      // Remove bare boolean/unquoted event handler remnants
+      attrs = attrs.replace(/(^|[\s/])on[a-z0-9_-]+(?=\s|\/|$)/gi, '$1');
+
+      // Sanitize URL attributes (src, href, xlink:href, action, formaction, poster)
+      attrs = attrs.replace(
+        /\b(src|href|xlink:href|action|formaction|poster)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi,
+        function (m, attrName, dq, sq, uq) {
+          const val = dq !== undefined ? dq : (sq !== undefined ? sq : (uq || ''));
+          const normalized = decodeXmlEntities(val).replace(/[\u0000-\u0020]+/g, '').toLowerCase();
+          if (
+            normalized.startsWith('javascript:') ||
+            normalized.startsWith('vbscript:') ||
+            normalized.startsWith('data:text/html') ||
+            normalized.startsWith('data:application/xhtml')
+          ) {
+            return attrName + '="#"';
+          }
+          return m;
+        }
+      );
+
+      // Neutralize expression() and javascript: inside inline style="..."
+      attrs = attrs.replace(
+        /\bstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+        function (_, dq, sq) {
+          const quote = dq !== undefined ? '"' : "'";
+          const val = dq !== undefined ? dq : (sq || '');
+          const cleanVal = val
+            .replace(/expression\s*\(/gi, '/*blocked*/(')
+            .replace(/(?:javascript|vbscript)\s*:/gi, 'blocked:');
+          return 'style=' + quote + cleanVal + quote;
+        }
+      );
+
+      return '<' + tagName + attrs + '>';
+    });
+
+    return s;
+  }
+
+  /**
    * Formats raw text with ONLY explicit toolbar HTML tags or explicit markup shortcuts:
    * - [ui]...[/ui] or **...** -> <span class="ui-target">...</span>
    * - `...`                    -> <code class="cmd-inline">...</code>
@@ -1367,6 +1439,9 @@
       return generateProceduralStepsHtml(node.stepsData, options);
     }
     let html = String(node.rawHtml || '');
+    if (!(options && options.unsanitizedRaw === true)) {
+      html = sanitizeHtmlFragment(html);
+    }
     if (options && (options.imageMode === 'preview' || options.imageMode === 'base64')) {
       html = html.replace(/(<img\b[^>]*\bsrc=)(["'])([^"']+)\2/gi, function (_, prefix, quote, src) {
         return prefix + quote + escapeHtml(resolveImageSrc(src, options)) + quote;
@@ -2367,6 +2442,8 @@
     return attrs;
   }
 
+  const MAX_XML_DEPTH = 64;
+
   function parseXmlDocument(xmlString) {
     const src = String(xmlString || '').replace(/^\uFEFF/, '');
     let pos = 0;
@@ -2388,7 +2465,10 @@
       }
     }
 
-    function parseElement() {
+    function parseElement(depth) {
+      if (depth > MAX_XML_DEPTH) {
+        throw new Error('XML maximum nesting depth exceeded');
+      }
       skipIgnorable();
       if (pos >= len || src[pos] !== '<') return null;
       if (src.startsWith('</', pos)) return null;
@@ -2437,7 +2517,7 @@
           pos = closeEnd === -1 ? len : closeEnd + 1;
           break;
         } else if (src[pos] === '<') {
-          const child = parseElement();
+          const child = parseElement(depth + 1);
           if (child) node.children.push(child);
         } else {
           const nextLt = src.indexOf('<', pos);
@@ -2454,7 +2534,7 @@
       return node;
     }
 
-    return parseElement();
+    return parseElement(0);
   }
 
   function findChild(el, tagName) {
@@ -2470,7 +2550,11 @@
     return el.children.filter(function (c) { return c.tag === tagName; });
   }
 
-  function xmlContentNodeToModel(xmlNode) {
+  function xmlContentNodeToModel(xmlNode, depth) {
+    const curDepth = typeof depth === 'number' ? depth : 0;
+    if (curDepth > MAX_XML_DEPTH) {
+      throw new Error('XML maximum nesting depth exceeded');
+    }
     const id = xmlNode.attrs.id || generateUuid();
     const titleEl = findChild(xmlNode, 'title');
     const orderEl = findChild(xmlNode, 'orderIndex');
@@ -2495,7 +2579,7 @@
 
     const parsedState = parseHtmlToNodeState(rawHtml, title, images);
     const childNodes = childrenWrap
-      ? findChildren(childrenWrap, 'ContentNode').map(xmlContentNodeToModel)
+      ? findChildren(childrenWrap, 'ContentNode').map(function (c) { return xmlContentNodeToModel(c, curDepth + 1); })
       : [];
 
     childNodes.sort(function (a, b) { return (a.orderIndex || 0) - (b.orderIndex || 0); });
@@ -3833,12 +3917,13 @@
     }
 
     if (!width || !height || bitDepth !== 8 || interlace !== 0 || !idatChunks.length) return null;
+    if (width > 8192 || height > 8192 || (width * height) > 33554432) return null;
     if ([0, 2, 3, 4, 6].indexOf(colorType) === -1) return null;
 
     const bppMap = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
     const bpp = bppMap[colorType];
     const compressed = Buffer.concat(idatChunks);
-    const raw = zlib.inflateSync(compressed);
+    const raw = zlib.inflateSync(compressed, { maxOutputLength: 134217728 });
     const stride = width * bpp;
     const scanlines = new Uint8Array(height * stride);
 
@@ -4406,6 +4491,7 @@
     escapeXmlAttr: escapeXmlAttr,
     decodeXmlEntities: decodeXmlEntities,
     stripZeroWidthAndNbsp: stripZeroWidthAndNbsp,
+    sanitizeHtmlFragment: sanitizeHtmlFragment,
     formatInlineMarkup: formatInlineMarkup,
     extractFilenameFromSrc: extractFilenameFromSrc,
     resolveImageSrc: resolveImageSrc,
