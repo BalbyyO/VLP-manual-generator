@@ -66,7 +66,7 @@ function HomepageHeader() {
           </Link>
         </div>
         <div className="vlp-badge-row">
-          <span className="vlp-badge">v0.3.6-beta</span>
+          <span className="vlp-badge">v0.3.7-beta</span>
           <span className="vlp-badge">100% Air-Gapped</span>
           <span className="vlp-badge">Light &amp; VLP Dark Mode</span>
           <span className="vlp-badge">Zero External CDNs</span>

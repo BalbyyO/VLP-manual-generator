@@ -190,11 +190,11 @@ async function main() {
     assert(!/https?:\/\//i.test(stylesCss), 'styles.css must not reference external URLs');
   });
 
-  await check('4c. v0.3.6-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
+  await check('4c. v0.3.7-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
     const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
     const appJs = fs.readFileSync(path.join(rootDir, 'public', 'app.js'), 'utf8');
 
-    assert(indexHtml.includes('v0.3.6-beta'), 'index.html badge should display v0.3.6-beta');
+    assert(indexHtml.includes('v0.3.7-beta'), 'index.html badge should display v0.3.7-beta');
     assert(indexHtml.includes('data-owui-tab="projects"'), 'index.html user menu must include My Projects tab');
     assert(appJs.includes('buildCompactImageMap('), 'app.js must deduplicate & strip dataUrl bloat via buildCompactImageMap');
     assert(appJs.includes('parseJsonResponse('), 'app.js must safely parse non-JSON HTTP responses via parseJsonResponse');
@@ -422,13 +422,14 @@ async function main() {
     });
   });
 
+  let suiteAdminCookie = '';
   try {
     await check('5. HTTP API: /api/health, static index.html, and sample manuals', async () => {
       const h = await httpRequest(testPort, 'GET', '/api/health');
       assert.strictEqual(h.status, 200);
       const healthJson = JSON.parse(h.body.toString());
       assert.strictEqual(healthJson.ok, true);
-      assert.strictEqual(healthJson.version, '0.3.6-beta');
+      assert.strictEqual(healthJson.version, '0.3.7-beta');
       assert(String(healthJson.issueUrl || '').includes('/issues/new'), '/api/health should expose GitHub issueUrl');
 
       const idx = await httpRequest(testPort, 'GET', '/');
@@ -1193,6 +1194,7 @@ async function main() {
       });
       assert.strictEqual(aliceLoginMfa1.status, 200);
       const aliceMfaCookie = aliceLoginMfa1.headers['set-cookie'].map((c) => c.split(';')[0]).join('; ');
+      suiteAdminCookie = aliceMfaCookie;
 
       const aliceReplay = await httpRequest(testPort, 'POST', '/api/auth/login', {
         identifier: 'alice@lab.local',
@@ -1236,6 +1238,204 @@ async function main() {
       assert.strictEqual(JSON.parse(postLogoutStatus.body.toString()).authenticated, false);
       const postLogoutSession = await httpRequest(testPort, 'GET', '/api/sessions', null, { Cookie: legCookie });
       assert.strictEqual(postLogoutSession.status, 401, 'Logged-out session token must be rejected server-side');
+    });
+
+    await check('12. v0.3.7-beta Export TOC Placement Below Course Overview Across HTML, Print, PDF, MDX & RTF', async () => {
+      const tocManual = {
+        id: 'm-toc-037',
+        name: 'dc.dns.cutover',
+        defaultLanguageCode: 'en',
+        colorTheme: 'crimson-slate',
+        contentNodes: [
+          {
+            id: 'node-ov-root',
+            title: 'Course Overview',
+            mode: 'overview',
+            overview: {
+              courseTitle: 'LOCAL DC DEPLOYMENT LAB',
+              overviewText: 'This lab deploys a local domain controller and DNS cutover in OpenShift.',
+              purposeEnabled: true,
+              purposeTitle: 'INSTRUCTIONAL PURPOSE',
+              purposeText: 'Standardize offline DNS validation across lab VMs.',
+              credentialsEnabled: true,
+              credentialsTitle: 'Target VM Credentials',
+              credentialsList: [
+                VLP.createDefaultCredentialEntry({ targetSystem: 'DC01', username: 'Administrator', password: 'LabPass!23', note: '192.168.10.10' })
+              ]
+            },
+            stepsData: VLP.createDefaultStepsData(),
+            rawHtml: '',
+            images: [],
+            children: [
+              {
+                id: 'node-chap-1',
+                title: 'Building the DC ISO',
+                mode: 'overview',
+                overview: {
+                  courseTitle: 'Building the DC ISO',
+                  overviewText: 'Chapter 1 overview summary.',
+                  purposeEnabled: false,
+                  credentialsEnabled: false,
+                  credentialsList: []
+                },
+                stepsData: VLP.createDefaultStepsData(),
+                rawHtml: '',
+                images: [],
+                children: [
+                  {
+                    id: 'node-step-1',
+                    title: 'Step 1',
+                    mode: 'steps',
+                    overview: VLP.createDefaultOverviewData(),
+                    stepsData: {
+                      sectionTitle: 'Create ISO Media',
+                      introText: 'Assemble unattended answer media.',
+                      steps: [
+                        {
+                          id: 's1',
+                          instruction: 'Run `mkisofs` and press [[Enter]].',
+                          contextText: 'Generates unattended boot media.',
+                          credentialsList: [],
+                          tables: [],
+                          termPrompt: '$',
+                          termCommand: 'mkisofs -V DC_UNATTEND -o dc.iso .',
+                          termOutput: 'ISO created successfully.',
+                          images: []
+                        }
+                      ]
+                    },
+                    rawHtml: '',
+                    images: [],
+                    children: []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      };
+
+      // 1. Standalone HTML (HTTP API + direct Print/Save PDF helper)
+      const htmlFullRes = await httpRequest(testPort, 'POST', '/api/export-document', {
+        manual: tocManual,
+        format: 'html',
+        scope: 'full'
+      }, { Cookie: suiteAdminCookie });
+      assert.strictEqual(htmlFullRes.status, 200);
+      const htmlFull = htmlFullRes.body.toString('utf8');
+      const printDirectHtml = VLP.generateStandaloneManualHtml(tocManual, { scope: 'full', colorTheme: 'crimson-slate' });
+
+      [htmlFull, printDirectHtml].forEach((docHtml, labelIdx) => {
+        const label = labelIdx === 0 ? 'HTTP .html' : 'Print/Save PDF .html';
+        const tocMatches = docHtml.match(/<nav class="student-toc"/g) || [];
+        assert.strictEqual(tocMatches.length, 1, label + ' must emit exactly one TOC block even with chapter overview nodes');
+        const mainStart = docHtml.indexOf('<main class="student-container">');
+        assert(mainStart > 0, label + ' must contain <main class="student-container">');
+        const idxTitle = docHtml.indexOf('LOCAL DC DEPLOYMENT LAB', mainStart);
+        const idxCreds = docHtml.indexOf('<h2>Target VM Credentials</h2>', mainStart);
+        const idxToc = docHtml.indexOf('<nav class="student-toc"', mainStart);
+        const idxBreak = docHtml.indexOf('<div class="student-section-break"></div>', mainStart);
+        const idxChap1 = docHtml.indexOf('id="sec-2"', mainStart);
+        const idxStep1 = docHtml.indexOf('id="sec-3"', mainStart);
+        assert(idxTitle > 0 && idxTitle < idxCreds, label + ': Course Overview title must come before credentials');
+        assert(idxCreds < idxToc, label + ': Course Overview portion must appear BEFORE Contents TOC');
+        assert(idxToc < idxBreak && idxBreak < idxChap1 && idxChap1 < idxStep1, label + ': Contents TOC must precede section break and Chapters 1.1 / 1.1.1');
+        assert(docHtml.includes('1. Course Overview') && docHtml.includes('1.1. Building the DC ISO') && docHtml.includes('1.1.1. Step 1'), label + ': TOC must preserve full hierarchical numbering');
+      });
+
+      // 2. Full Manual PDF
+      const pdfFullRes = await httpRequest(testPort, 'POST', '/api/export-document', {
+        manual: tocManual,
+        format: 'pdf',
+        scope: 'full'
+      }, { Cookie: suiteAdminCookie });
+      assert.strictEqual(pdfFullRes.status, 200);
+      const pdfFullStr = pdfFullRes.body.toString('latin1');
+      const pdfIdxTitle = pdfFullStr.indexOf('LOCAL DC DEPLOYMENT LAB');
+      const pdfIdxToc = pdfFullStr.indexOf('(CONTENTS)');
+      const pdfIdxStepHeading = pdfFullStr.indexOf('Create ISO Media');
+      assert(pdfIdxTitle > 0 && pdfIdxTitle < pdfIdxToc, 'PDF Full Manual: Course Overview title must precede CONTENTS');
+      assert(pdfIdxToc < pdfIdxStepHeading, 'PDF Full Manual: CONTENTS must precede subsequent manual sections');
+
+      // 3. Full Manual MDX
+      const mdxFullRes = await httpRequest(testPort, 'POST', '/api/export-document', {
+        manual: tocManual,
+        format: 'mdx',
+        scope: 'full'
+      }, { Cookie: suiteAdminCookie });
+      assert.strictEqual(mdxFullRes.status, 200);
+      const mdxFullStr = mdxFullRes.body.toString('utf8');
+      const mdxIdxTitle = mdxFullStr.indexOf('# 1. LOCAL DC DEPLOYMENT LAB');
+      const mdxIdxToc = mdxFullStr.indexOf('## Contents');
+      const mdxIdxChap1 = mdxFullStr.indexOf('## 1.1. Building the DC ISO');
+      assert(mdxIdxTitle > 0 && mdxIdxTitle < mdxIdxToc, 'MDX Full Manual: Course Overview heading must precede ## Contents');
+      assert(mdxIdxToc < mdxIdxChap1, 'MDX Full Manual: ## Contents must precede ## 1.1 heading');
+      assert(mdxFullStr.includes('- [1. Course Overview](#1-local-dc-deployment-lab)'), 'MDX TOC must link to Course Overview');
+      assert(mdxFullStr.includes('  - [1.1. Building the DC ISO](#11-building-the-dc-iso)'), 'MDX TOC must link to Chapter 1.1');
+      assert(mdxFullStr.includes('    - [1.1.1. Step 1](#111-create-iso-media)'), 'MDX TOC must link to Step 1.1.1');
+
+      // 4. Full Manual RTF
+      const rtfFullRes = await httpRequest(testPort, 'POST', '/api/export-document', {
+        manual: tocManual,
+        format: 'rtf',
+        scope: 'full'
+      }, { Cookie: suiteAdminCookie });
+      assert.strictEqual(rtfFullRes.status, 200);
+      const rtfFullStr = rtfFullRes.body.toString('utf8');
+      const rtfIdxTitle = rtfFullStr.indexOf('1. LOCAL DC DEPLOYMENT LAB');
+      const rtfIdxToc = rtfFullStr.indexOf('CONTENTS');
+      const rtfIdxChap1 = rtfFullStr.indexOf('1.1. Building the DC ISO');
+      assert(rtfIdxTitle > 0 && rtfIdxTitle < rtfIdxToc, 'RTF Full Manual: Course Overview must precede CONTENTS');
+      assert(rtfIdxToc < rtfIdxChap1, 'RTF Full Manual: CONTENTS must precede 1.1 heading');
+
+      // 5. Current Page exports must omit TOC in all formats
+      for (const fmt of ['html', 'pdf', 'mdx', 'rtf']) {
+        const curRes = await httpRequest(testPort, 'POST', '/api/export-document', {
+          manual: tocManual,
+          format: fmt,
+          scope: 'current',
+          activeNodeId: 'node-ov-root'
+        }, { Cookie: suiteAdminCookie });
+        assert.strictEqual(curRes.status, 200);
+        const curText = curRes.body.toString(fmt === 'pdf' ? 'latin1' : 'utf8');
+        if (fmt === 'html') assert(!curText.includes('<nav class="student-toc"'), 'HTML current-page export must omit TOC');
+        if (fmt === 'pdf') assert(!curText.includes('(CONTENTS)'), 'PDF current-page export must omit TOC');
+        if (fmt === 'mdx') assert(!curText.includes('## Contents'), 'MDX current-page export must omit TOC');
+        if (fmt === 'rtf') assert(!curText.includes('\\b\\cf1 CONTENTS\\b0'), 'RTF current-page export must omit TOC');
+      }
+
+      // 6. Fallback when manual has no leading Course Overview (starts with steps node)
+      const noOvManual = {
+        id: 'm-no-ov',
+        name: 'steps.only.manual',
+        defaultLanguageCode: 'en',
+        colorTheme: 'crimson-slate',
+        contentNodes: [
+          {
+            id: 'st-root-1',
+            title: 'Procedure One',
+            mode: 'steps',
+            overview: VLP.createDefaultOverviewData(),
+            stepsData: { sectionTitle: 'Procedure One', introText: 'First steps.', steps: [] },
+            rawHtml: '',
+            images: [],
+            children: [
+              {
+                id: 'st-child-2',
+                title: 'Procedure Two',
+                mode: 'steps',
+                overview: VLP.createDefaultOverviewData(),
+                stepsData: { sectionTitle: 'Procedure Two', introText: 'Second steps.', steps: [] },
+                rawHtml: '',
+                images: [],
+                children: []
+              }
+            ]
+          }
+        ]
+      };
+      const htmlNoOv = VLP.generateStandaloneManualHtml(noOvManual, { scope: 'full' });
+      assert(htmlNoOv.indexOf('<nav class="student-toc"') < htmlNoOv.indexOf('id="sec-1"'), 'Without leading overview, TOC should render at top before sec-1');
     });
   } finally {
     serverProc.kill();

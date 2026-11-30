@@ -4,8 +4,9 @@
 
 | Version | Supported | Notes |
 | --- | --- | --- |
-| `0.3.x` (`beta 0.3.6`) | Yes | Current pre-release hardened non-root container (`alpine:3.24`, `nodejs >= 24.22.3-r0`, `brotli-libs >= 1.2.1-r0`, `libcrypto3/libssl3 >= 3.5.9-r1`, `zlib >= 1.4-r0`), HKDF-SHA256 `enc:v2:` crypto, server-enforced MFA & step-up auth, sandboxed preview, and `CVE-2026-111497` mitigation |
-| `0.3.5-beta` | Security fixes | Superseded by `0.3.6-beta` |
+| `0.3.x` (`beta 0.3.7`) | Yes | Current pre-release hardened non-root container (`alpine:3.24`, `nodejs >= 24.22.3-r0`, `brotli-libs >= 1.2.1-r0`, `libcrypto3/libssl3 >= 3.5.9-r1`, `zlib >= 1.4-r0`), HKDF-SHA256 `enc:v2:` crypto, server-enforced MFA & step-up auth, sandboxed preview, and `CVE-2026-111497` mitigation |
+| `0.3.6-beta` | Security fixes | Superseded by `0.3.7-beta` |
+| `0.3.5-beta` | Security fixes | Superseded by `0.3.7-beta` |
 | `0.2.x` (`beta 0.2.1`) | Security fixes | Superseded by `0.3.x` |
 | `main` | Yes | Active development branch |
 

@@ -29,15 +29,15 @@ Open **Export ▾ → VLP Native Package**:
 ## 3. Exporting Student Documents
 
 First choose your **Scope** at the top of the **Export ▾** menu:
-- **Full Manual** — exports every chapter and step page with section numbering and table of contents.
-- **Current Page** — exports only the currently selected page.
+- **Full Manual** — exports every chapter and step page with hierarchical numbering and a **Contents** table placed directly below the **Course Overview** section (right before Chapter 1) across `.html`, **Print / Save PDF...**, `.pdf`, `.mdx`, and `.rtf`.
+- **Current Page** — exports only the currently selected page (without a Table of Contents).
 
 Then select any offline student format under **Student Documents**:
 
 | Format | Best For | Key Details |
 | --- | --- | --- |
-| **`.pdf` (Student PDF)** | Distributing offline lab guides to students | Pure binary PDF 1.4 generated natively on the server with embedded PNG/JPEG screenshots, themed headers, data tables, terminal boxes, and page footers. |
-| **`.html` (Standalone Web)** | Browser viewing on air-gapped lab desktops | Single self-contained HTML5 file with embedded base64 images, clickable Table of Contents, print CSS, and an offline Light/Dark toggle button. |
-| **`.mdx` (MDX Markdown)** | Documentation sites & Git repositories | Clean Markdown/MDX with YAML frontmatter, GFM tables, and fenced code blocks. |
-| **`.rtf` (Rich Text / Word)** | Opening and editing in Microsoft Word / LibreOffice | Native RTF with formatted tables, callout borders, and embedded `\pngblip`/`\jpegblip` images. |
-| **Print / Save PDF...** | Custom browser print scaling | Opens a clean print-formatted window ready for your browser's Print dialog. |
+| **`.pdf` (Student PDF)** | Distributing offline lab guides to students | Pure binary PDF 1.4 generated natively on the server with embedded PNG/JPEG screenshots, themed headers, post-overview Contents list, data tables, terminal boxes, and page footers. |
+| **`.html` (Standalone Web)** | Browser viewing on air-gapped lab desktops | Single self-contained HTML5 file with embedded base64 images, clickable Table of Contents placed below Course Overview, print CSS, and an offline Light/Dark toggle button. |
+| **`.mdx` (MDX Markdown)** | Documentation sites & Git repositories | Clean Markdown/MDX with YAML frontmatter, anchor-linked Contents below Course Overview, GFM tables, and fenced code blocks. |
+| **`.rtf` (Rich Text / Word)** | Opening and editing in Microsoft Word / LibreOffice | Native RTF with Contents block below Course Overview, formatted tables, callout borders, and embedded `\pngblip`/`\jpegblip` images. |
+| **Print / Save PDF...** | Custom browser print scaling | Opens a clean print-formatted window ready for your browser's Print dialog with Contents positioned after Course Overview. |

@@ -6,11 +6,11 @@
 
 This application converts raw text, draft notes, and legacy `content.xml` chapters into standardized, light-and-dark-mode compatible HTML5 snippets (`</> Source` ready) or complete VLP `.zip` archives (`content.xml` + `images/`)—running 100% natively without AI tools or external internet access.
 
-## Release & Pre-Packaged Docker Image (`beta 0.3.6`)
+## Release & Pre-Packaged Docker Image (`beta 0.3.7`)
 
-- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.6-beta`)
-- **GitHub Release (`beta 0.3.6`)**: [v0.3.6-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.6-beta)
-- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.6-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.6-beta/vlp-manual-generator-0.3.6-beta.tar)
+- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.7-beta`)
+- **GitHub Release (`beta 0.3.7`)**: [v0.3.7-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta)
+- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.7-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.7-beta/vlp-manual-generator-0.3.7-beta.tar)
 
 ---
 
@@ -19,7 +19,7 @@ This application converts raw text, draft notes, and legacy `content.xml` chapte
 - **100% Native & Air-Gapped**: Deterministic formatting engine (`public/vlp-formatter.js`) with zero external CDNs, fonts, or AI dependencies.
 - **VLP Split-Screen Scaling & Light/Dark Contrast Isolation**: Master `<style>` uses `table-layout: fixed`, container queries (`@container vlp-manual`), and responsive image/code wrapping so screenshots and data tables fit cleanly inside VLP's 1/3 or 1/2 right-hand taskbar without horizontal clipping, while isolating Light Mode `.theme-light` / `clr-theme="light"` `.step-context` colors from OS dark-mode overrides.
 - **Dark-First UI + High-Contrast Light Mode**: Opens in **Dark Mode** by default for both the Studio UI and VLP Live Preview, with a single top-bar **Dark / Light** toggle and crisp high-contrast Light Mode styling across context boxes, modals, and tables.
-- **Unified Export Submenu (`Export ▾`)**: Consolidates **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, **Scope** (`Full Manual` / `Current Page`), and student document exports—standalone **`.pdf`** (pure binary PDF with inline screenshots), **Standalone `.html`** (with offline dark/light toggle and embedded base64 screenshots), **`.mdx` Markdown**, **`.rtf` Rich Text**, or browser **Print / Save PDF...**.
+- **Unified Export Submenu (`Export ▾`)**: Consolidates **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, **Scope** (`Full Manual` / `Current Page`), and student document exports—standalone **`.pdf`** (pure binary PDF with inline screenshots), **Standalone `.html`** (with offline dark/light toggle and embedded base64 screenshots), **`.mdx` Markdown**, **`.rtf` Rich Text**, or browser **Print / Save PDF...**. Full Manual student exports render the **Course Overview** first, followed immediately by the **Contents** table and Chapter 1 across all four formats.
 - **Multi-User Local Accounts, Sessions & Admin Panel (<30 Concurrent Users)**:
   - **First-User Admin Bootstrap**: The first registered account (or `ADMIN_EMAIL` + `ADMIN_PASSWORD` environment variables) automatically becomes Administrator; subsequent accounts sign in or register according to Admin settings.
   - **Open WebUI-Style Settings & Admin Panel**: Manage **Account** (Profile, Password, Offline TOTP MFA with scannable QR code & copyable manual setup key, API Keys), **My Projects** (save multiple manuals, switch freely, and resume each project from its last auto-saved state), **Sessions** (private snapshots, Shared Team Manuals, `.json` project backups), **Users** (create, approve pending accounts, assign roles/groups, reset passwords), **Groups**, **Authentication** (`User Access`, `Pending Accounts` custom overlay, `LDAP`, `OAuth / OIDC` config & claim mappings), and **Security Audit**.
@@ -68,7 +68,7 @@ flowchart LR
 | **Templates & Button Guide** | Opens the 3-tab modal (**Pre-Made Templates**, **What Every Button Does**, and **Reference Manuals** with **Load Annex B** / **Load Annex C**). Shows the **Button Demo Guide** automatically on startup unless **Do not show this guide automatically on startup** is checked. |
 | **Import XML / ZIP** | Imports an existing VLP `content.xml` or `.zip` manual package (including `./images/*`). |
 | **Export ▾** submenu | Unified dropdown containing **Scope** (`Full Manual` / `Current Page`), **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, and student exports (`.pdf`, `.html`, `.mdx`, `.rtf`, **Print / Save PDF...**). |
-| **Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.6-beta`, viewport, and theme info) directly from the top bar or **Account & Admin → About**. |
+| **Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.7-beta`, viewport, and theme info) directly from the top bar or **Account & Admin → About**. |
 | **Account / Admin Pill** | Opens the Open WebUI-style Settings & Admin panel (`Account`, **`My Projects`** for multi-manual workspaces, **`Sessions`** for private snapshots / Shared Team Manuals / `.json` backups, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`). |
 | **Mobile / Zoom Pane Tabs** (`Structure \| Editor \| Preview`) | Appears automatically on narrow screens (`<= 1024px`) or high browser zoom so each pane remains full-width and usable without horizontal clipping. |
 
@@ -224,20 +224,20 @@ docker compose up -d
 
 Open **`http://localhost:8080`** in your browser. On first launch, create the Administrator account (or configure `ADMIN_EMAIL` / `ADMIN_PASSWORD`). User accounts, encrypted PII, sessions, and uploaded screenshots persist across container restarts in `./data` (mapped to `/data` inside the container).
 
-### Option 2: Air-Gapped Transfer (`beta 0.3.6` Tarball)
+### Option 2: Air-Gapped Transfer (`beta 0.3.7` Tarball)
 
-Download `vlp-manual-generator-0.3.6-beta.tar` from the [**beta 0.3.6** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.6-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
+Download `vlp-manual-generator-0.3.7-beta.tar` from the [**beta 0.3.7** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
 
 ```bash
-docker load -i vlp-manual-generator-0.3.6-beta.tar
-docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta
+docker load -i vlp-manual-generator-0.3.7-beta.tar
+docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta
 ```
 
 To build and export the tarball yourself from source:
 
 ```bash
-docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta .
-docker save -o vlp-manual-generator-0.3.6-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.3.6-beta
+docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta .
+docker save -o vlp-manual-generator-0.3.7-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta
 ```
 
 ### Option 3: Local Node.js & Automated Tests

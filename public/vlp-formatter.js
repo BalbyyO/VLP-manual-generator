@@ -3204,6 +3204,35 @@
     return items;
   }
 
+  function isOverviewExportNode(node) {
+    if (!node) return false;
+    if (node.mode === 'overview') return true;
+    if (node.mode === 'raw') {
+      const fb = resolveRawHtmlFallbackData(node);
+      return Boolean(fb && fb.mode === 'overview');
+    }
+    return false;
+  }
+
+  /**
+   * Returns the item index after which the Table of Contents should be emitted:
+   *  -2 => omit TOC (single-page export or manual with <= 1 section)
+   *   0 => emit immediately after leading Course Overview (items[0]), before section 1.1
+   *  -1 => emit before items[0] (when items[0] is not an overview section)
+   */
+  function getTocInsertAfterIndex(items) {
+    if (!Array.isArray(items) || items.length <= 1) return -2;
+    return isOverviewExportNode(items[0].node) ? 0 : -1;
+  }
+
+  function slugifyMdxHeading(headingText) {
+    return String(headingText || '')
+      .toLowerCase()
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .replace(/\s/g, '-');
+  }
+
   function hexToRgb(hex) {
     const clean = String(hex || '#dc2626').replace('#', '');
     const full = clean.length === 3
@@ -3345,7 +3374,9 @@
       };
     });
 
-    const tocHtml = renderedSections.length > 1
+    const tocInsertAfter = getTocInsertAfterIndex(items);
+
+    const tocHtml = tocInsertAfter >= -1
       ? '<nav class="student-toc" aria-label="Manual Contents"><h2>Contents</h2><ul>' +
         renderedSections.map(function (s) {
           const pad = Math.min(s.depth, 3) * 16;
@@ -3354,14 +3385,22 @@
         '</ul></nav>'
       : '';
 
-    const sectionsHtml = renderedSections.map(function (s, idx) {
-      const divider = idx > 0 ? '<div class="student-section-break"></div>' : '';
-      return divider +
+    const sectionChunks = renderedSections.map(function (s, idx) {
+      const divider = idx > 0 ? '<div class="student-section-break"></div>\n' : '';
+      const sectionBlock = divider +
         '<section id="' + s.id + '" class="student-section">\n' +
         '  <div class="student-breadcrumb">' + s.breadcrumb + '</div>\n' +
         s.bodyHtml + '\n' +
         '</section>';
-    }).join('\n');
+      if (tocInsertAfter === idx && tocHtml) {
+        return sectionBlock + '\n' + tocHtml;
+      }
+      return sectionBlock;
+    });
+    if (tocInsertAfter === -1 && tocHtml) {
+      sectionChunks.unshift(tocHtml);
+    }
+    const bodyContentHtml = sectionChunks.join('\n');
 
     return [
       '<!DOCTYPE html>',
@@ -3381,7 +3420,8 @@
       '    .student-btn { padding: 6px 12px; font-size: 12.5px; font-weight: 600; border-radius: 6px; border: 1px solid var(--stu-border); background: transparent; color: var(--stu-text); cursor: pointer; }',
       '    .student-btn-accent { background: ' + theme.light.accent + '; border-color: ' + theme.light.accent + '; color: #ffffff; }',
       '    .student-container { max-width: 980px; margin: 22px auto 48px; padding: 28px 34px; background: var(--stu-surface); border: 1px solid var(--stu-border); border-radius: 10px; }',
-      '    .student-toc { background: rgba(128, 128, 128, 0.06); border: 1px solid var(--stu-border); border-radius: 8px; padding: 14px 18px; margin-bottom: 24px; }',
+      '    .student-toc { background: rgba(128, 128, 128, 0.06); border: 1px solid var(--stu-border); border-radius: 8px; padding: 14px 18px; margin: 24px 0; }',
+      '    .student-toc:first-child { margin-top: 0; }',
       '    .student-toc h2 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--stu-muted); }',
       '    .student-toc ul { margin: 0; padding-left: 16px; }',
       '    .student-toc a { color: ' + theme.light.accent + '; text-decoration: none; font-weight: 600; line-height: 1.7; }',
@@ -3391,6 +3431,7 @@
       '      @page { margin: 0.55in; }',
       '      .student-topbar { display: none !important; }',
       '      body, .student-container { background: #ffffff !important; color: #111827 !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }',
+      '      .student-toc { margin: 18px 0 !important; }',
       '      .student-section { break-inside: auto; }',
       '      .student-section-break { page-break-before: always; border: none; margin: 0; }',
       '      .lab-table tr, .purpose-card, .lab-note, .term-box, .step-context { break-inside: avoid; }',
@@ -3406,8 +3447,7 @@
       '    </div>',
       '  </header>',
       '  <main class="student-container">',
-      tocHtml,
-      sectionsHtml,
+      bodyContentHtml,
       '  </main>',
       '</body>',
       '</html>'
@@ -3502,7 +3542,41 @@
       ''
     ];
 
-    items.forEach(function (it) {
+    const tocInsertAfter = getTocInsertAfterIndex(items);
+
+    function resolveItemMdxHeadingText(it) {
+      const node = it.node;
+      let mode = node.mode;
+      let ov = node.overview;
+      let stData = node.stepsData;
+      if (mode === 'raw') {
+        const fb = resolveRawHtmlFallbackData(node);
+        if (fb.mode === 'overview') { mode = 'overview'; ov = fb.overview; }
+        else if (fb.mode === 'steps') { mode = 'steps'; stData = fb.stepsData; }
+        else return it.numberLabel + '. ' + (node.title || 'Section');
+      }
+      if (mode === 'overview') {
+        const d = Object.assign(createDefaultOverviewData(), ov || {});
+        const heading = (d.courseTitle && d.courseTitle.trim()) || node.title || 'Overview';
+        return it.numberLabel + '. ' + heading;
+      }
+      const d = Object.assign(createDefaultStepsData(), stData || {});
+      const heading = (d.sectionTitle && d.sectionTitle.trim()) || node.title || 'Procedure';
+      return it.numberLabel + '. ' + heading;
+    }
+
+    function appendMdxToc() {
+      lines.push('## Contents', '');
+      items.forEach(function (tocIt) {
+        const indent = '  '.repeat(Math.min(tocIt.depth, 3));
+        const label = (tocIt.numberLabel + '. ' + (tocIt.node.title || 'Section')).replace(/\[/g, '\\[').replace(/\]/g, '\\]');
+        const slug = slugifyMdxHeading(resolveItemMdxHeadingText(tocIt));
+        lines.push(indent + '- [' + label + '](#' + slug + ')');
+      });
+      lines.push('');
+    }
+
+    function renderSingleMdxItem(it) {
       const hPrefix = '#'.repeat(Math.min(it.depth + 1, 4));
       let node = it.node;
       let mode = node.mode;
@@ -3588,6 +3662,12 @@
           });
         });
       }
+    }
+
+    if (tocInsertAfter === -1) appendMdxToc();
+    items.forEach(function (it, itemIdx) {
+      renderSingleMdxItem(it);
+      if (tocInsertAfter === itemIdx) appendMdxToc();
     });
 
     return lines.join('\n');
@@ -3734,7 +3814,22 @@
       }
     }
 
-    items.forEach(function (it, itemIdx) {
+    const tocInsertAfter = getTocInsertAfterIndex(items);
+
+    function appendRtfToc() {
+      parts.push('\\pard\\sb120\\sa80\\fs24\\b\\cf1 CONTENTS\\b0\\cf2\\fs22\\par');
+      items.forEach(function (tocIt) {
+        const indentTwips = 240 + Math.min(tocIt.depth, 3) * 300;
+        parts.push(
+          '\\pard\\li' + indentTwips + '\\sa50\\brdrl\\brdrs\\brdrw30\\brdrcf1 \\cf1\\b ' +
+          escapeRtfText(tocIt.numberLabel + '.') + '\\b0\\cf2  ' +
+          escapeRtfText(tocIt.node.title || 'Section') + '\\par'
+        );
+      });
+      parts.push('\\pard\\sa120\\par');
+    }
+
+    function renderSingleRtfItem(it, itemIdx) {
       if (itemIdx > 0) parts.push('\\pard\\sa120\\par');
       let node = it.node;
       let mode = node.mode;
@@ -3823,6 +3918,12 @@
           });
         });
       }
+    }
+
+    if (tocInsertAfter === -1) appendRtfToc();
+    items.forEach(function (it, itemIdx) {
+      renderSingleRtfItem(it, itemIdx);
+      if (tocInsertAfter === itemIdx) appendRtfToc();
     });
 
     parts.push('}');
@@ -4246,7 +4347,33 @@
     drawTextLine(scope === 'current' ? 'Single Page Export' : 'Complete Manual', PAGE_W - MARGIN - 110, cursorY - 22, 'F1', 9.5, [0.95, 0.97, 1]);
     cursorY -= 48;
 
-    items.forEach(function (it, idx) {
+    const tocInsertAfter = getTocInsertAfterIndex(items);
+
+    function drawPdfToc() {
+      cursorY -= 6;
+      ensureSpace(34);
+      drawTextLine('CONTENTS', MARGIN, cursorY - 12, 'F2', 11, [0.38, 0.44, 0.52]);
+      drawRect(MARGIN, cursorY - 16, CONTENT_W, 1, [accent.r, accent.g, accent.b], null, 0);
+      cursorY -= 22;
+      items.forEach(function (tocIt) {
+        const indent = Math.min(tocIt.depth, 3) * 14;
+        const entryX = MARGIN + 6 + indent;
+        const entryW = CONTENT_W - 6 - indent;
+        drawWrappedRuns(
+          [
+            { text: '\u2022 ' + tocIt.numberLabel + '. ', ui: true },
+            { text: tocIt.node.title || 'Section', bold: tocIt.depth === 0 }
+          ],
+          entryX,
+          entryW,
+          9.8,
+          14
+        );
+      });
+      cursorY -= 8;
+    }
+
+    function renderSinglePdfItem(it, idx) {
       if (idx > 0 && it.depth <= 1 && cursorY < 620) {
         newPage();
       }
@@ -4374,6 +4501,12 @@
           cursorY -= 4;
         });
       }
+    }
+
+    if (tocInsertAfter === -1) drawPdfToc();
+    items.forEach(function (it, idx) {
+      renderSinglePdfItem(it, idx);
+      if (tocInsertAfter === idx) drawPdfToc();
     });
 
     // Stamp page footers across all pages

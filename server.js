@@ -1090,7 +1090,7 @@ app.get('/api/health', function (_req, res) {
   const bugsUrl = (pkg.bugs && pkg.bugs.url) ? String(pkg.bugs.url).replace(/\/+$/, '') : '';
   res.json({
     ok: true,
-    version: '0.3.6-beta',
+    version: '0.3.7-beta',
     airGapped: true,
     issueUrl: bugsUrl ? (bugsUrl + '/new') : '',
     uptimeSeconds: Math.floor(process.uptime())

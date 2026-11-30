@@ -31,7 +31,7 @@ Click your **Account pill** in the top-right corner of the header to open the Se
   - **Shared Team Manuals**: Publish a manual snapshot to `/data/shared-sessions/` so other instructors on the host can load or collaborate from a shared baseline.
   - **JSON Backups**: Export or import portable `.json` project files for offline archival.
 - **Data Controls**: Inspect browser `IndexedDB` autosave status or clear local cache safely.
-- **About**: View version info (`v0.3.6-beta`), security architecture summary, and **Report Bug on GitHub**.
+- **About**: View version info (`v0.3.7-beta`), security architecture summary, and **Report Bug on GitHub**.
 
 ### Admin &bull; System Tabs (Administrators Only)
 

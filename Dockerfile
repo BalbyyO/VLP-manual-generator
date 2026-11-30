@@ -11,7 +11,7 @@ FROM alpine:3.24
 
 LABEL org.opencontainers.image.source="https://github.com/BalbyyO/VLP-manual-generator"
 LABEL org.opencontainers.image.description="Self-contained air-gapped VLP Manual HTML Formatter & XML Builder"
-LABEL org.opencontainers.image.version="0.3.6-beta"
+LABEL org.opencontainers.image.version="0.3.7-beta"
 
 # Install latest Alpine OS security upgrades + Node.js runtime + su-exec only (no npm/corepack/yarn CLI packages)
 RUN apk update \
