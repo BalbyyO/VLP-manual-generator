@@ -777,8 +777,13 @@
     function appendNodes(nodes, level) {
       (nodes || []).forEach(function (node, idx) {
         const row = document.createElement('div');
-        row.className = 'tree-node level-' + Math.min(level, 2) + (node.id === state.activeNodeId ? ' active' : '');
+        const isActiveRow = node.id === state.activeNodeId;
+        row.className = 'tree-node level-' + Math.min(level, 2) + (isActiveRow ? ' active' : '');
         row.setAttribute('role', 'treeitem');
+        row.setAttribute('aria-level', String(level + 1));
+        row.setAttribute('aria-selected', isActiveRow ? 'true' : 'false');
+        row.tabIndex = isActiveRow ? 0 : -1;
+        row.dataset.nodeId = node.id;
         row.title = node.title;
 
         const main = document.createElement('div');
@@ -796,51 +801,66 @@
         main.appendChild(titleSpan);
         row.appendChild(main);
 
+        // Compact row action menu (Move Up / Move Down / Delete)
         const actions = document.createElement('div');
         actions.className = 'tree-node-actions';
 
-        const upBtn = document.createElement('button');
-        upBtn.type = 'button';
-        upBtn.className = 'btn btn-xs btn-icon';
-        upBtn.textContent = '↑';
-        upBtn.title = 'Move Up';
-        upBtn.disabled = idx === 0;
-        upBtn.addEventListener('click', function (e) {
+        const canMoveUp = idx > 0;
+        const canMoveDown = idx < nodes.length - 1;
+        const canDelete = !(level === 0 && state.manual.contentNodes.length <= 1);
+
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'icon-btn icon-btn-xs tree-more-btn';
+        moreBtn.setAttribute('aria-label', 'Page actions for ' + (node.title || 'Untitled'));
+        moreBtn.setAttribute('aria-haspopup', 'menu');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreBtn.tabIndex = -1;
+        moreBtn.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-more"></use></svg>';
+        moreBtn.addEventListener('click', function (e) {
           e.stopPropagation();
-          moveNode(node.id, -1);
+          openUiMenu(moreBtn, [
+            { label: 'Move Up', hint: '↑', disabled: !canMoveUp, onSelect: function () { moveNode(node.id, -1); } },
+            { label: 'Move Down', hint: '↓', disabled: !canMoveDown, onSelect: function () { moveNode(node.id, 1); } },
+            { label: 'Delete Node', danger: true, separatorBefore: true, disabled: !canDelete, onSelect: function () { deleteNode(node.id); } }
+          ], { label: 'Page actions', focusFirst: e.detail === 0 });
         });
 
-        const downBtn = document.createElement('button');
-        downBtn.type = 'button';
-        downBtn.className = 'btn btn-xs btn-icon';
-        downBtn.textContent = '↓';
-        downBtn.title = 'Move Down';
-        downBtn.disabled = idx === nodes.length - 1;
-        downBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          moveNode(node.id, 1);
-        });
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn btn-xs btn-icon';
-        delBtn.textContent = '×';
-        delBtn.title = 'Delete Node';
-        delBtn.disabled = level === 0 && state.manual.contentNodes.length <= 1;
-        delBtn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          deleteNode(node.id);
-        });
-
-        actions.appendChild(upBtn);
-        actions.appendChild(downBtn);
-        actions.appendChild(delBtn);
+        actions.appendChild(moreBtn);
         row.appendChild(actions);
 
-        row.addEventListener('click', function () {
+        const selectRow = function (restoreFocus) {
           state.activeNodeId = node.id;
           state.activeStepIndex = 0;
           renderAll();
+          if (restoreFocus) {
+            const activeRow = $('treeList').querySelector('.tree-node.active');
+            if (activeRow) activeRow.focus();
+          }
+        };
+
+        row.addEventListener('click', function () {
+          selectRow(false);
+        });
+
+        row.addEventListener('keydown', function (e) {
+          if (e.target !== row) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectRow(true);
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            const rows = Array.prototype.slice.call($('treeList').querySelectorAll('.tree-node'));
+            const next = rows[rows.indexOf(row) + (e.key === 'ArrowDown' ? 1 : -1)];
+            if (next) {
+              row.tabIndex = -1;
+              next.tabIndex = 0;
+              next.focus();
+            }
+          } else if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+            e.preventDefault();
+            moreBtn.click();
+          }
         });
 
         treeList.appendChild(row);
@@ -1289,6 +1309,7 @@
       });
 
       const hdrLbl = document.createElement('label');
+      hdrLbl.className = 'check-row check-row-inline';
       hdrLbl.style.display = 'inline-flex';
       hdrLbl.style.alignItems = 'center';
       hdrLbl.style.gap = '4px';
@@ -1310,6 +1331,7 @@
       left.appendChild(hdrLbl);
 
       const right = document.createElement('div');
+      right.className = 'tbl-actions';
       right.style.display = 'flex';
       right.style.gap = '4px';
       right.style.flexWrap = 'wrap';
@@ -1351,6 +1373,7 @@
         renderTablesEditor(containerEl, tablesRef, onMutate);
         onMutate();
       });
+      rmTblBtn.classList.add('btn-danger');
 
       right.appendChild(addRowBtn);
       right.appendChild(delRowBtn);
@@ -1505,38 +1528,25 @@
     const steps = (stData.steps || []).map(VLP.migrateStepData);
     stData.steps = steps;
 
+    const collapseFlags = getStepCollapseFlags(stData);
+
     steps.forEach(function (step, idx) {
+      const isCollapsed = Boolean(collapseFlags[idx]);
       const card = document.createElement('div');
-      card.className = 'step-card';
+      card.className = 'step-card' + (isCollapsed ? ' is-collapsed' : '') + (idx === state.activeStepIndex ? ' is-active' : '');
       card.dataset.stepIdx = String(idx);
 
       const header = document.createElement('div');
       header.className = 'step-card-header';
-
-      const left = document.createElement('div');
-      left.style.display = 'flex';
-      left.style.alignItems = 'center';
-      left.style.gap = '8px';
-      const badge = document.createElement('span');
-      badge.className = 'step-num-badge';
-      badge.textContent = String(idx + 1);
-      const title = document.createElement('strong');
-      title.textContent = 'Step ' + (idx + 1);
-      left.appendChild(badge);
-      left.appendChild(title);
-
-      const controls = document.createElement('div');
-      controls.style.display = 'flex';
-      controls.style.gap = '4px';
-      controls.style.flexWrap = 'wrap';
 
       const hasCtx = Boolean(step.contextText || step._showContext);
       const hasCreds = Boolean((step.credentialsList && step.credentialsList.length > 0) || step._showCreds);
       const hasTables = Boolean((step.tables && step.tables.length > 0) || step._showTables);
       const hasTerm = Boolean(step.termPrompt || step.termCommand || step.termOutput || step._showTerminal);
 
-      const btnCtx = makeTinyBtn(hasCtx ? 'Hide Context' : '+ Context', function () {
+      const toggleContext = function () {
         pushUndo();
+        collapseFlags[idx] = false;
         step._showContext = !hasCtx;
         if (!step._showContext) {
           step.contextText = '';
@@ -1544,30 +1554,33 @@
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
+      };
 
-      const btnTbl = makeTinyBtn('+ Table', function () {
+      const addTable = function () {
         pushUndo();
+        collapseFlags[idx] = false;
         step.tables = step.tables || [];
         step.tables.push(VLP.createDefaultTable());
         step._showTables = true;
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
+      };
 
-      const btnCred = makeTinyBtn('+ VM Creds', function () {
+      const addCreds = function () {
         pushUndo();
+        collapseFlags[idx] = false;
         step.credentialsList = step.credentialsList || [];
         step.credentialsList.push(VLP.createDefaultCredentialEntry());
         step._showCreds = true;
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
+      };
 
-      const btnTerm = makeTinyBtn(hasTerm ? 'Hide Terminal' : '+ Terminal', function () {
+      const toggleTerminal = function () {
         pushUndo();
+        collapseFlags[idx] = false;
         step._showTerminal = !hasTerm;
         if (!step._showTerminal) {
           step.termPrompt = '';
@@ -1577,47 +1590,48 @@
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
+      };
 
-      const btnImg = makeTinyBtn('+ Image', function () {
+      const addImage = function () {
         pendingStepFileTargetIdx = idx;
         $('stepImageFileInput').click();
-      });
+      };
 
-      const btnUp = makeTinyBtn('↑', function () {
+      const moveUp = function () {
         if (idx === 0) return;
         pushUndo();
         const item = steps.splice(idx, 1)[0];
         steps.splice(idx - 1, 0, item);
+        collapseFlags.splice(idx - 1, 0, collapseFlags.splice(idx, 1)[0]);
         state.activeStepIndex = idx - 1;
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
-      btnUp.disabled = idx === 0;
+      };
 
-      const btnDown = makeTinyBtn('↓', function () {
+      const moveDown = function () {
         if (idx >= steps.length - 1) return;
         pushUndo();
         const item = steps.splice(idx, 1)[0];
         steps.splice(idx + 1, 0, item);
+        collapseFlags.splice(idx + 1, 0, collapseFlags.splice(idx, 1)[0]);
         state.activeStepIndex = idx + 1;
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
-      btnDown.disabled = idx >= steps.length - 1;
+      };
 
-      const btnInsertAfter = makeTinyBtn('+ Below', function () {
+      const insertAfter = function () {
         pushUndo();
         steps.splice(idx + 1, 0, VLP.createDefaultStep());
+        collapseFlags.splice(idx + 1, 0, false);
         state.activeStepIndex = idx + 1;
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
-      });
+      };
 
-      const btnDel = makeTinyBtn('Delete', function () {
+      const deleteStep = function () {
         pushUndo();
         if (steps.length <= 1) {
           step.instruction = '';
@@ -1630,23 +1644,121 @@
           step.images = [];
         } else {
           steps.splice(idx, 1);
+          collapseFlags.splice(idx, 1);
         }
         renderStepsList(stData);
         updateOutputs();
         scheduleAutosave();
+      };
+
+      // Header: collapse toggle + number + one-line summary
+      const headMain = document.createElement('button');
+      headMain.type = 'button';
+      headMain.className = 'step-head-main';
+      headMain.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      headMain.innerHTML = '<svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>';
+      const badge = document.createElement('span');
+      badge.className = 'step-num-badge';
+      badge.textContent = String(idx + 1);
+      const headText = document.createElement('span');
+      headText.className = 'step-head-text';
+      const title = document.createElement('strong');
+      title.className = 'step-head-title';
+      title.textContent = 'Step ' + (idx + 1);
+      const summary = document.createElement('span');
+      summary.className = 'step-head-summary';
+      const plainInstruction = String(step.instruction || '')
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#0?39;/g, "'")
+        .replace(/&amp;/g, '&')
+        .replace(/\s+/g, ' ')
+        .trim();
+      summary.textContent = plainInstruction || 'No instruction yet';
+      headText.appendChild(title);
+      headText.appendChild(summary);
+      headMain.appendChild(badge);
+      headMain.appendChild(headText);
+      headMain.addEventListener('click', function () {
+        const nowCollapsed = !card.classList.contains('is-collapsed');
+        collapseFlags[idx] = nowCollapsed;
+        card.classList.toggle('is-collapsed', nowCollapsed);
+        headMain.setAttribute('aria-expanded', nowCollapsed ? 'false' : 'true');
       });
 
-      controls.appendChild(btnCtx);
-      controls.appendChild(btnTbl);
-      controls.appendChild(btnCred);
-      controls.appendChild(btnTerm);
-      controls.appendChild(btnImg);
+      const controls = document.createElement('div');
+      controls.className = 'step-card-controls';
+
+      if (isCollapsed) {
+        const dots = document.createElement('span');
+        dots.className = 'step-feature-dots';
+        const imgCount = (step.images || []).length;
+        [
+          [hasCtx, 'CTX', 'Context block'],
+          [hasTables, 'TBL', 'Data table'],
+          [hasCreds, 'VM', 'VM credentials'],
+          [hasTerm, 'TERM', 'Terminal output'],
+          [imgCount > 0, imgCount + ' IMG', imgCount + ' inline image(s)']
+        ].forEach(function (f) {
+          if (!f[0]) return;
+          const d = document.createElement('span');
+          d.className = 'step-feature-dot';
+          d.textContent = f[1];
+          d.title = f[2];
+          dots.appendChild(d);
+        });
+        if (dots.childNodes.length) controls.appendChild(dots);
+      }
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'btn btn-ghost btn-xs';
+      addBtn.setAttribute('aria-haspopup', 'menu');
+      addBtn.setAttribute('aria-expanded', 'false');
+      addBtn.setAttribute('aria-label', 'Add block to Step ' + (idx + 1));
+      addBtn.innerHTML = '<svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add<svg class="ico ico-sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>';
+      addBtn.addEventListener('click', function (e) {
+        openUiMenu(addBtn, [
+          { label: hasCtx ? 'Hide Context' : '+ Context', hint: '.step-context', onSelect: toggleContext },
+          { label: '+ Table', hint: '.vlp-data-table', onSelect: addTable },
+          { label: '+ VM Creds', hint: '.lab-note', onSelect: addCreds },
+          { label: hasTerm ? 'Hide Terminal' : '+ Terminal', hint: '.term-box', onSelect: toggleTerminal },
+          { label: '+ Image', hint: 'upload', onSelect: addImage }
+        ], { label: 'Add to Step ' + (idx + 1), focusFirst: e.detail === 0 });
+      });
+
+      const makeIconBtn = function (icon, label, onClick, disabled) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'icon-btn icon-btn-xs';
+        b.setAttribute('aria-label', label);
+        b.title = label;
+        b.disabled = Boolean(disabled);
+        b.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#' + icon + '"></use></svg>';
+        b.addEventListener('click', onClick);
+        return b;
+      };
+
+      const btnUp = makeIconBtn('i-arrow-up', 'Move step up', moveUp, idx === 0);
+      const btnDown = makeIconBtn('i-arrow-down', 'Move step down', moveDown, idx >= steps.length - 1);
+      const btnMore = makeIconBtn('i-more', 'More actions for Step ' + (idx + 1), function (e) {
+        openUiMenu(btnMore, [
+          { label: '+ Below', hint: 'insert step', onSelect: insertAfter },
+          { label: 'Delete', hint: steps.length <= 1 ? 'clears step' : '', danger: true, separatorBefore: true, onSelect: deleteStep }
+        ], { label: 'Step ' + (idx + 1) + ' actions', focusFirst: e.detail === 0 });
+      });
+      btnMore.setAttribute('aria-haspopup', 'menu');
+      btnMore.setAttribute('aria-expanded', 'false');
+
+      controls.appendChild(addBtn);
       controls.appendChild(btnUp);
       controls.appendChild(btnDown);
-      controls.appendChild(btnInsertAfter);
-      controls.appendChild(btnDel);
+      controls.appendChild(btnMore);
 
-      header.appendChild(left);
+      header.appendChild(headMain);
       header.appendChild(controls);
       card.appendChild(header);
 
@@ -1656,7 +1768,11 @@
       // Instruction Field
       const instLabel = document.createElement('label');
       instLabel.className = 'field-label';
-      instLabel.textContent = 'Step Action & Verification Text (Highlight text & use toolbar buttons / Ctrl+B, Ctrl+I, Ctrl+U, or paste screenshot with Ctrl+V)';
+      instLabel.textContent = 'Step Action & Verification Text';
+      const instHint = document.createElement('span');
+      instHint.className = 'field-hint';
+      instHint.textContent = 'toolbar or Ctrl+B / I / U · paste a screenshot with Ctrl+V';
+      instLabel.appendChild(instHint);
       const instArea = document.createElement('textarea');
       instArea.className = 'textarea';
       instArea.rows = 3;
@@ -1667,6 +1783,7 @@
       instArea.placeholder = 'e.g. Click Start, type gpedit.msc, and press Enter.';
       instArea.addEventListener('focus', function () {
         state.activeStepIndex = idx;
+        markActiveStepCard(idx);
       });
       instArea.addEventListener('input', function () {
         step.instruction = instArea.value;
@@ -1710,7 +1827,10 @@
         ctxArea.dataset.stepIdx = String(idx);
         ctxArea.placeholder = 'Enter highlighted context, rationale, or callout note (no auto-filled labels)...';
         ctxArea.value = step.contextText || '';
-        ctxArea.addEventListener('focus', function () { state.activeStepIndex = idx; });
+        ctxArea.addEventListener('focus', function () {
+          state.activeStepIndex = idx;
+          markActiveStepCard(idx);
+        });
         ctxArea.addEventListener('input', function () {
           step.contextText = ctxArea.value;
           updateOutputs();
@@ -1963,6 +2083,32 @@
     b.textContent = label;
     b.addEventListener('click', onClick);
     return b;
+  }
+
+  // UI-only view state (never serialized): which step cards are collapsed.
+  const stepCollapseFlags = new WeakMap();
+
+  function getStepCollapseFlags(stData) {
+    let flags = stepCollapseFlags.get(stData);
+    if (!flags) {
+      flags = [];
+      stepCollapseFlags.set(stData, flags);
+    }
+    return flags;
+  }
+
+  function markActiveStepCard(idx) {
+    const container = $('stepsContainer');
+    if (!container) return;
+    container.querySelectorAll('.step-card').forEach(function (c) {
+      c.classList.toggle('is-active', c.dataset.stepIdx === String(idx));
+    });
+  }
+
+  function openUiMenu(anchor, items, opts) {
+    if (window.VLPUi && typeof window.VLPUi.openMenu === 'function') {
+      window.VLPUi.openMenu(anchor, items, opts);
+    }
   }
 
   // =========================================================================
@@ -2288,6 +2434,9 @@
     const stData = info.node.stepsData;
     const steps = stData.steps;
     const idx = Math.min(Math.max(0, state.activeStepIndex), Math.max(0, steps.length - 1));
+    if (['add-context', 'add-table', 'add-vm-creds', 'add-terminal'].indexOf(action) !== -1) {
+      getStepCollapseFlags(stData)[idx] = false; // reveal the step being edited (view state only)
+    }
 
     if (action === 'focus-header') {
       $('stSectionTitle').focus();
@@ -3321,6 +3470,19 @@
       handleStepsToolbarAction('add-step');
     });
 
+    // Collapse / expand all step cards (view state only)
+    document.querySelectorAll('[data-step-collapse]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const info = getActiveInfo();
+        if (!info || info.node.mode !== 'steps') return;
+        const stData = info.node.stepsData;
+        const flags = getStepCollapseFlags(stData);
+        const collapse = btn.dataset.stepCollapse === 'collapse';
+        (stData.steps || []).forEach(function (_s, i) { flags[i] = collapse; });
+        renderStepsList(stData);
+      });
+    });
+
     // Quick Paste Raw Text -> Steps (always starts hidden by default)
     function setQuickPasteVisible(visible) {
       const panel = $('quickPastePanel');
@@ -3427,6 +3589,7 @@
       if (parsed.introText && !stData.introText) stData.introText = parsed.introText;
       if (replaceExisting) {
         stData.steps = parsed.steps;
+        stepCollapseFlags.delete(stData);
       } else {
         const isSingleBlank = stData.steps.length === 1 && !stData.steps[0].instruction && !(stData.steps[0].images || []).length;
         stData.steps = isSingleBlank ? parsed.steps : stData.steps.concat(parsed.steps);

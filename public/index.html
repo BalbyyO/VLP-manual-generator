@@ -7,49 +7,111 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <!-- Icon sprite (inline, air-gapped) -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sidebar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+    <symbol id="i-panel-right" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-chevrons-left" viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></symbol>
+    <symbol id="i-chevrons-right" viewBox="0 0 24 24"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-folder-plus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><path d="M12 10v6M9 13h6"/></symbol>
+    <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-popout" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8"/><path d="M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4"/></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.8-.4-1.1-.3-.3-.4-.6-.4-1 0-.9.7-1.6 1.6-1.6H16a5 5 0 005-5c0-4.1-4-7.7-9-7.7z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/></symbol>
+    <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 11v8M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2M10 7a2 2 0 014 0"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></symbol>
+    <symbol id="i-align" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></symbol>
+    <symbol id="i-divider" viewBox="0 0 24 24"><path d="M4 12h16M8 6h8M8 18h8"/></symbol>
+    <symbol id="i-heading" viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-list-rows" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></symbol>
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 108-8 8.5 8.5 0 00-6 2.5L4 8"/><path d="M4 4v4h4"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2M15 10V8M11 6h-2M21 6h-2M18 3l-1 1M18 9l-1-1M13 9L3 19l2 2 10-10z"/></symbol>
+  </svg>
+
   <header class="topbar">
     <div class="topbar-left">
-      <div class="brand-mark" aria-hidden="true">VLP</div>
-      <span class="brand-title">VLP Manual HTML Formatter</span>
-      <span class="badge" title="100% Native Deterministic Formatter — No AI or Internet Required">Air-Gapped &bull; v0.3.7-beta</span>
-      <span id="saveStatusBadge" class="badge status-ok" title="Dual Auto-Save (Browser IndexedDB + Server Disk)">
+      <button type="button" id="btnToggleSidebar" class="icon-btn topbar-sidebar-btn" aria-controls="sidebarPane" aria-expanded="true" aria-label="Toggle structure sidebar" data-tip="Toggle sidebar · Ctrl+\">
+        <svg class="ico" aria-hidden="true"><use href="#i-sidebar"></use></svg>
+      </button>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">VLP</div>
+        <span class="brand-title">VLP Manual HTML Formatter</span>
+        <span class="badge badge-version" data-tip="100% native deterministic formatter — no AI or internet required">Air-Gapped &bull; v0.3.7-beta</span>
+      </div>
+      <span id="saveStatusBadge" class="badge status-ok" data-tip="Dual auto-save (browser IndexedDB + server disk)">
         <span class="status-dot"></span>
         <span id="saveStatusText">Ready</span>
       </span>
     </div>
 
     <div class="topbar-actions">
-      <div id="colorThemeDropdown" class="theme-dropdown">
-        <button type="button" id="btnColorTheme" class="btn btn-sm theme-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" title="Color Theme Palette">
-          <span id="colorThemeSwatch" class="theme-swatch-dot" aria-hidden="true"></span>
-          <span id="colorThemeLabel">Crimson &amp; Slate</span>
-          <span class="dropdown-caret" aria-hidden="true">&#9662;</span>
+      <div class="btn-cluster" role="group" aria-label="Edit history">
+        <button type="button" id="btnUndo" class="icon-btn" aria-label="Undo" data-tip="Undo · Ctrl+Z" disabled>
+          <svg class="ico" aria-hidden="true"><use href="#i-undo"></use></svg>
         </button>
-        <div id="colorThemeMenu" class="menu-popover theme-menu-popover hidden" role="listbox" aria-label="Color Theme Palette"></div>
+        <button type="button" id="btnRedo" class="icon-btn" aria-label="Redo" data-tip="Redo · Ctrl+Y" disabled>
+          <svg class="ico" aria-hidden="true"><use href="#i-redo"></use></svg>
+        </button>
       </div>
 
-      <button type="button" id="btnUiThemeToggle" class="btn btn-sm" aria-pressed="true" title="Toggle App &amp; Preview Light / Dark Mode">
-        <span id="uiThemeIcon" aria-hidden="true">&#9790;</span>
-        <span id="uiThemeLabel">Dark</span>
-      </button>
+      <span class="topbar-sep" aria-hidden="true"></span>
 
-      <button id="btnUndo" class="btn btn-sm" title="Undo last edit (Ctrl+Z)" disabled>Undo</button>
-      <button id="btnRedo" class="btn btn-sm" title="Redo last undone edit (Ctrl+Y)" disabled>Redo</button>
-      <button id="btnOpenTemplates" class="btn btn-sm btn-blue">Templates &amp; Button Guide</button>
+      <div class="theme-switch" role="group" aria-label="Appearance">
+        <button type="button" id="btnUiThemeToggle" class="theme-switch-btn" aria-pressed="true" aria-label="Dark mode" data-tip="Switch app &amp; preview between Dark and Light mode">
+          <span id="uiThemeIcon" class="theme-switch-icon" aria-hidden="true">&#9790;</span>
+          <span id="uiThemeLabel" class="theme-switch-label">Dark</span>
+        </button>
+        <button type="button" id="btnGlassToggle" class="theme-switch-btn" aria-pressed="false" aria-label="Glass surfaces" data-tip="Translucent glass surfaces (works in Dark &amp; Light)">
+          <svg class="ico" aria-hidden="true"><use href="#i-glass"></use></svg>
+          <span class="theme-switch-label">Glass</span>
+        </button>
+      </div>
 
-      <label class="btn btn-sm" for="importPackageInput" title="Import VLP .zip package or content.xml">
-        Import XML / ZIP
-        <input id="importPackageInput" type="file" accept=".xml,.zip" class="hidden" />
+      <span class="topbar-sep" aria-hidden="true"></span>
+
+      <label class="btn btn-secondary" for="importPackageInput" data-tip="Import VLP .zip package or content.xml">
+        <svg class="ico" aria-hidden="true"><use href="#i-upload"></use></svg>
+        <span class="btn-label">Import XML / ZIP</span>
+        <input id="importPackageInput" type="file" accept=".xml,.zip" class="hidden" aria-label="Import XML / ZIP" />
       </label>
 
       <div id="exportMenuWrap" class="export-menu-wrap">
-        <button type="button" id="btnExportMenu" class="btn btn-sm btn-primary" aria-haspopup="true" aria-expanded="false" title="Export VLP XML, ZIP, or Student Documents">
-          Export <span class="dropdown-caret" aria-hidden="true">&#9662;</span>
+        <button type="button" id="btnExportMenu" class="btn btn-primary" aria-haspopup="true" aria-expanded="false" data-tip="Export VLP XML, ZIP, or student documents">
+          <svg class="ico" aria-hidden="true"><use href="#i-download"></use></svg>
+          <span>Export</span>
+          <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
         </button>
         <div id="exportMenuPopover" class="menu-popover export-menu-popover hidden" role="menu" aria-label="Export Options">
           <div class="menu-section-row">
-            <label class="field-label" for="exportScopeSelect" style="margin:0;">Scope</label>
-            <select id="exportScopeSelect" class="select export-scope-select" aria-label="Export Scope">
+            <label class="field-label" for="exportScopeSelect">Scope</label>
+            <select id="exportScopeSelect" class="select select-sm export-scope-select" aria-label="Export Scope">
               <option value="full">Full Manual</option>
               <option value="current">Current Page</option>
             </select>
@@ -68,13 +130,54 @@
         </div>
       </div>
 
-      <button type="button" id="btnReportBug" class="btn btn-sm" title="Report a bug or open an issue on GitHub">Report Bug</button>
+      <div id="moreMenuWrap" class="more-menu-wrap">
+        <button type="button" id="btnMoreMenu" class="user-pill-btn topbar-profile-btn" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenuPanel" data-tip="Account, guide, bug report &amp; layout">
+          <span id="userAvatarDot" class="user-avatar-dot" aria-hidden="true">A</span>
+          <span id="userDisplayLabel" class="user-pill-name">Account</span>
+          <span id="userRoleChip" class="role-chip">User</span>
+          <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <div id="moreMenuPanel" class="menu-popover more-panel hidden" role="menu" aria-label="Account and settings">
+          <div class="more-account-section">
+            <div class="menu-section-title">Account</div>
+            <button type="button" id="btnUserAccount" class="menu-item-btn hidden" role="menuitem" title="Account, Sessions &amp; Admin Settings">
+              <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-user"></use></svg>Account &amp; Settings</span>
+              <span class="float-menu-hint">projects, sessions, admin</span>
+            </button>
+            <div class="menu-divider"></div>
+          </div>
 
-      <button id="btnUserAccount" class="user-pill-btn hidden" title="Account, Sessions &amp; Admin Settings">
-        <span id="userAvatarDot" class="user-avatar-dot">A</span>
-        <span id="userDisplayLabel">Account</span>
-        <span id="userRoleChip" class="role-chip">User</span>
-      </button>
+          <div class="menu-section-title">Help</div>
+          <button type="button" id="btnOpenTemplates" class="menu-item-btn" role="menuitem">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-book"></use></svg>Templates &amp; Button Guide</span>
+          </button>
+          <button type="button" class="menu-item-btn" role="menuitem" data-open-drawer="syntaxDrawer">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-help"></use></svg>Syntax Help</span>
+          </button>
+          <button type="button" id="btnReportBug" class="menu-item-btn" role="menuitem" title="Report a bug or open an issue on GitHub">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-bug"></use></svg>Report Bug</span>
+          </button>
+
+          <div class="menu-divider"></div>
+          <div class="menu-section-title">Layout</div>
+          <button type="button" class="menu-item-btn" role="menuitem" data-ui-action="sidebar-toggle">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-sidebar"></use></svg>Toggle structure sidebar</span>
+            <kbd class="menu-kbd">Ctrl+\</kbd>
+          </button>
+          <button type="button" class="menu-item-btn" role="menuitem" data-ui-action="preview-toggle">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-panel-right"></use></svg>Toggle preview pane</span>
+            <kbd class="menu-kbd">Ctrl+.</kbd>
+          </button>
+          <button type="button" class="menu-item-btn glass-menu-item" role="menuitem" data-proxy-click="btnGlassToggle">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-glass"></use></svg>Toggle glass surfaces</span>
+          </button>
+          <button type="button" class="menu-item-btn" role="menuitem" data-ui-action="layout-reset">
+            <span class="menu-item-lead"><svg class="ico" aria-hidden="true"><use href="#i-reset"></use></svg>Reset pane layout</span>
+          </button>
+
+          <div class="more-panel-footer">100% native deterministic formatter &bull; no AI or internet required</div>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -84,396 +187,561 @@
     <button type="button" class="mobile-pane-tab" data-mobile-pane="preview">Preview</button>
   </nav>
 
-  <main class="workspace">
-    <!-- Left Pane: Manual Hierarchy Tree -->
-    <aside class="pane" data-pane="tree" aria-label="Manual Tree">
-      <div class="pane-header">
-        <span class="pane-title">Manual Structure</span>
-        <div style="display:flex; gap:4px;">
-          <button id="btnNewManual" class="btn btn-xs" title="Start a blank manual">New</button>
-          <button id="btnAddChapter" class="btn btn-xs btn-blue" title="Add Chapter under Manual Root">+ Chapter</button>
-          <button id="btnAddStepNode" class="btn btn-xs" title="Add Procedural Page under selected Chapter">+ Page</button>
+  <main id="workspace" class="workspace" data-sidebar="expanded" data-preview="split">
+    <!-- Left Pane: Manual Structure & Package Settings -->
+    <aside id="sidebarPane" class="pane pane-sidebar" data-pane="tree" aria-label="Manual Tree">
+      <div class="sidebar-rail" aria-label="Collapsed sidebar">
+        <button type="button" class="icon-btn" data-ui-action="sidebar-expand" aria-label="Expand sidebar" data-tip="Expand sidebar">
+          <svg class="ico" aria-hidden="true"><use href="#i-chevrons-right"></use></svg>
+        </button>
+        <span class="rail-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn" data-proxy-click="btnAddChapter" aria-label="Add chapter" data-tip="Add chapter">
+          <svg class="ico" aria-hidden="true"><use href="#i-folder-plus"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" data-proxy-click="btnAddStepNode" aria-label="Add procedural page" data-tip="Add procedural page">
+          <svg class="ico" aria-hidden="true"><use href="#i-file-plus"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" data-ui-action="sidebar-settings" aria-label="Package settings" data-tip="Package settings">
+          <svg class="ico" aria-hidden="true"><use href="#i-sliders"></use></svg>
+        </button>
+      </div>
+
+      <div class="pane-header sidebar-header">
+        <span class="pane-title">Structure</span>
+        <div class="pane-header-actions">
+          <button type="button" id="btnAddChapter" class="icon-btn" aria-label="Add chapter" data-tip="Add chapter under manual root">
+            <svg class="ico" aria-hidden="true"><use href="#i-folder-plus"></use></svg>
+          </button>
+          <button type="button" id="btnAddStepNode" class="icon-btn" aria-label="Add procedural page" data-tip="Add procedural page under selected chapter">
+            <svg class="ico" aria-hidden="true"><use href="#i-file-plus"></use></svg>
+          </button>
+          <button type="button" id="btnNewManual" class="icon-btn" aria-label="New blank manual" data-tip="Start a blank manual">
+            <svg class="ico" aria-hidden="true"><use href="#i-file"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" data-ui-action="sidebar-rail" aria-label="Collapse sidebar to icon rail" data-tip="Collapse to icon rail">
+            <svg class="ico" aria-hidden="true"><use href="#i-chevrons-left"></use></svg>
+          </button>
         </div>
       </div>
 
-      <div class="pane-body">
-        <div class="manual-meta-card">
-          <label class="field-label" for="manualNameInput">Manual Package Name</label>
-          <input id="manualNameInput" class="input" type="text" placeholder="e.g. dsac.annexb.lab01" />
-          <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
-            <div style="flex:1;">
-              <label class="field-label" for="manualLangInput">Language</label>
-              <input id="manualLangInput" class="input" type="text" value="en" />
-            </div>
-            <div style="flex:1;">
-              <label class="field-label">Total Pages</label>
-              <div id="nodeCountLabel" class="badge" style="width:100%; justify-content:center; padding:6px;">0 nodes</div>
-            </div>
+      <div class="pane-body sidebar-body">
+        <section class="acc acc-compact" data-acc="pkg" data-acc-default="open" id="pkgSettingsAcc">
+          <div class="acc-head">
+            <button type="button" class="acc-toggle" aria-expanded="true">
+              <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+              <span class="acc-title">Package Settings</span>
+            </button>
+            <span class="chip" data-mirror="nodeCountLabel" data-tip="Total pages in this manual">0 nodes</span>
           </div>
-        </div>
+          <div class="acc-body"><div class="acc-body-inner">
+            <div class="field">
+              <label class="field-label" for="manualNameInput">Manual Package Name</label>
+              <input id="manualNameInput" class="input" type="text" placeholder="e.g. dsac.annexb.lab01" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="manualLangInput">Language</label>
+                <input id="manualLangInput" class="input" type="text" value="en" />
+              </div>
+              <div class="field">
+                <span class="field-label">Total Pages</span>
+                <div id="nodeCountLabel" class="stat-box">0 nodes</div>
+              </div>
+            </div>
+          </div></div>
+        </section>
 
-        <div id="treeList" class="tree-list" role="tree"></div>
+        <div class="tree-section-label">Pages</div>
+        <div id="treeList" class="tree-list" role="tree" aria-label="Manual pages"></div>
       </div>
     </aside>
 
-    <!-- Center Pane: Hybrid Editor & Formatting Toolbar -->
-    <section class="pane mobile-pane-active" data-pane="editor" aria-label="Manual Editor">
+    <div class="pane-resizer" data-resize="sidebar" role="separator" aria-orientation="vertical" aria-label="Resize sidebar" tabindex="0"></div>
+
+    <!-- Center Pane: Editor -->
+    <section class="pane pane-editor mobile-pane-active" data-pane="editor" aria-label="Manual Editor">
       <div class="editor-header-bar">
-        <input id="nodeTitleInput" class="input node-title-input" type="text" placeholder="Node / Page Title" />
-        <div class="segmented" role="group" aria-label="Page Layout Mode">
-          <button type="button" id="modeBtnOverview" data-mode="overview">Course Overview</button>
-          <button type="button" id="modeBtnSteps" data-mode="steps">Procedural Steps</button>
-          <button type="button" id="modeBtnRaw" data-mode="raw">Raw / Imported</button>
+        <input id="nodeTitleInput" class="input node-title-input" type="text" placeholder="Node / Page Title" aria-label="Page title" />
+        <div class="segmented segmented-mode" role="group" aria-label="Page Layout Mode">
+          <button type="button" id="modeBtnOverview" data-mode="overview" data-tip="Course Overview — header, banner, paragraphs, tables &amp; callouts">Course Overview</button>
+          <button type="button" id="modeBtnSteps" data-mode="steps" data-tip="Procedural Steps — numbered VLP lab table">Procedural Steps</button>
+          <button type="button" id="modeBtnRaw" data-mode="raw" data-tip="Raw / Imported HTML kept verbatim">Raw / Imported</button>
         </div>
       </div>
 
-      <!-- Sticky Toolbar -->
+      <!-- Sticky Formatting Toolbar -->
       <div id="editorToolbar" class="toolbar-bar" role="toolbar" aria-label="VLP Semantic Formatting Toolbar">
-        <div class="toolbar-group">
-          <span class="toolbar-label">Inline</span>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="ui-target" title="Wrap selection in <span class='ui-target'> (shortcut: **text** or [ui]text[/ui])">
-              <span class="swatch-ui">UI</span> UI Target
-            </button>
-            <button type="button" class="tb-btn-help" data-guide-id="ui-target" title="Show UI Target example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="cmd-inline" title="Wrap selection in <code class='cmd-inline'> (shortcut: `cmd`)">
-              <span class="swatch-cmd">cmd</span> Command
-            </button>
-            <button type="button" class="tb-btn-help" data-guide-id="cmd-inline" title="Show Command example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="key-press" title="Wrap selection in <kbd class='key-press'> (shortcut: [[Key]])">
-              <span class="swatch-kbd">Key</span> Key Press
-            </button>
-            <button type="button" class="tb-btn-help" data-guide-id="key-press" title="Show Key Press example">?</button>
+        <div class="toolbar-group" role="group" aria-label="Inline semantics">
+          <button type="button" class="tb-btn" data-inline-tag="ui-target" aria-label="UI Target" data-tip="UI Target · span.ui-target · type **text** or [ui]text[/ui]">
+            <span class="swatch-ui">UI</span><span class="tb-lbl">Target</span>
+          </button>
+          <button type="button" class="tb-btn" data-inline-tag="cmd-inline" aria-label="Command" data-tip="Command · code.cmd-inline · type `cmd`">
+            <span class="swatch-cmd">cmd</span><span class="tb-lbl">Command</span>
+          </button>
+          <button type="button" class="tb-btn" data-inline-tag="key-press" aria-label="Key Press" data-tip="Key Press · kbd.key-press · type [[Key]]">
+            <span class="swatch-kbd">Key</span><span class="tb-lbl">Key</span>
+          </button>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Text formatting">
+          <button type="button" class="tb-btn tb-icon" data-inline-tag="bold" aria-label="Bold" data-tip="Bold · Ctrl+B"><strong>B</strong></button>
+          <button type="button" class="tb-btn tb-icon" data-inline-tag="italic" aria-label="Italic" data-tip="Italic · Ctrl+I"><em>I</em></button>
+          <button type="button" class="tb-btn tb-icon" data-inline-tag="underline" aria-label="Underline" data-tip="Underline · Ctrl+U"><u>U</u></button>
+          <button type="button" class="tb-btn tb-icon" data-inline-tag="strike" aria-label="Strikethrough" data-tip="Strikethrough · Ctrl+Shift+S"><s>S</s></button>
+          <button type="button" class="tb-btn" data-inline-tag="highlight" aria-label="Highlight" data-tip="Highlight text"><span class="swatch-hl">Mark</span></button>
+        </div>
+
+        <div class="toolbar-group" role="group" aria-label="Lists">
+          <button type="button" class="tb-btn tb-icon" data-list-type="ul" aria-label="Bullet list" data-tip="Convert selected lines to a bullet list">&bull;&#8202;&#8801;</button>
+          <button type="button" class="tb-btn tb-icon" data-list-type="ol" aria-label="Numbered list" data-tip="Convert selected lines to a numbered list">1.&#8801;</button>
+        </div>
+
+        <div id="insertMenuWrap" class="tb-menu-wrap">
+          <button type="button" id="btnInsertMenu" class="tb-btn tb-btn-menu" aria-haspopup="menu" aria-expanded="false" aria-controls="insertMenu" data-tip="Insert or jump to a page block">
+            <svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+            <span>Insert</span>
+            <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </button>
+          <div id="insertMenu" class="tb-menu hidden" role="menu" aria-label="Insert block">
+            <div id="overviewToolbarGroup" class="toolbar-group tb-menu-group" role="group" aria-label="Course overview blocks">
+              <div class="tb-menu-title">Course Overview</div>
+              <button type="button" class="tb-menu-item" role="menuitem" data-overview-action="focus-title" data-acc-open="ov-header">
+                <svg class="ico" aria-hidden="true"><use href="#i-heading"></use></svg>
+                <span class="tb-menu-text"><strong>Course H1</strong><small>Jump to the course title header</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-overview-action="focus-banner" data-acc-open="ov-header">
+                <svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg>
+                <span class="tb-menu-text"><strong>Banner</strong><small>Jump to the banner image path</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-overview-action="add-table" data-acc-open="ov-tables">
+                <svg class="ico" aria-hidden="true"><use href="#i-table"></use></svg>
+                <span class="tb-menu-text"><strong>+ Table</strong><small>Add a .vlp-data-table</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-overview-action="toggle-divider" data-acc-open="ov-paragraphs">
+                <svg class="ico" aria-hidden="true"><use href="#i-divider"></use></svg>
+                <span class="tb-menu-text"><strong>Divider</strong><small>Toggle the section divider</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-overview-action="toggle-purpose" data-acc-open="ov-purpose">
+                <svg class="ico" aria-hidden="true"><use href="#i-target"></use></svg>
+                <span class="tb-menu-text"><strong>Purpose</strong><small>Toggle the instructional purpose card</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-overview-action="toggle-credentials" data-acc-open="ov-creds">
+                <svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg>
+                <span class="tb-menu-text"><strong>VM Creds</strong><small>Toggle the target VM credentials card</small></span>
+              </button>
+            </div>
+
+            <div id="stepsToolbarGroup" class="toolbar-group tb-menu-group hidden" role="group" aria-label="Procedural step blocks">
+              <div class="tb-menu-title">Procedural Steps <span class="tb-menu-note">applies to the highlighted step</span></div>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="focus-header" data-acc-open="st-header">
+                <svg class="ico" aria-hidden="true"><use href="#i-heading"></use></svg>
+                <span class="tb-menu-text"><strong>Section H3</strong><small>Jump to the lab section header</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="add-step">
+                <svg class="ico" aria-hidden="true"><use href="#i-list-rows"></use></svg>
+                <span class="tb-menu-text"><strong>+ Step Row</strong><small>Append a numbered step</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="add-context">
+                <svg class="ico" aria-hidden="true"><use href="#i-align"></use></svg>
+                <span class="tb-menu-text"><strong>+ Context</strong><small>Highlighted context block</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="add-table">
+                <svg class="ico" aria-hidden="true"><use href="#i-table"></use></svg>
+                <span class="tb-menu-text"><strong>+ Table</strong><small>Data table inside the step</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="add-vm-creds">
+                <svg class="ico" aria-hidden="true"><use href="#i-key"></use></svg>
+                <span class="tb-menu-text"><strong>+ VM Creds</strong><small>Credentials card inside the step</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="add-terminal">
+                <svg class="ico" aria-hidden="true"><use href="#i-terminal"></use></svg>
+                <span class="tb-menu-text"><strong>+ Terminal</strong><small>Terminal verification output</small></span>
+              </button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-steps-action="add-image">
+                <svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg>
+                <span class="tb-menu-text"><strong>+ Image</strong><small>Upload an inline screenshot</small></span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="toolbar-group">
-          <span class="toolbar-label">Text</span>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="bold" title="Bold (Ctrl+B)"><strong>B</strong></button>
-            <button type="button" class="tb-btn-help" data-guide-id="bold" title="Show Bold example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="italic" title="Italic (Ctrl+I)"><em>I</em></button>
-            <button type="button" class="tb-btn-help" data-guide-id="italic" title="Show Italic example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-            <button type="button" class="tb-btn-help" data-guide-id="underline" title="Show Underline example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="strike" title="Strikethrough (Ctrl+Shift+S)"><s>S</s></button>
-            <button type="button" class="tb-btn-help" data-guide-id="strike" title="Show Strikethrough example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-inline-tag="highlight" title="Highlight Text">
-              <span class="swatch-hl">Mark</span>
-            </button>
-            <button type="button" class="tb-btn-help" data-guide-id="highlight" title="Show Highlight example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-list-type="ul" title="Convert selected lines to Bullet List">&bull; List</button>
-            <button type="button" class="tb-btn-help" data-guide-id="ul-list" title="Show Bullet List example">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-list-type="ol" title="Convert selected lines to Numbered List">1. List</button>
-            <button type="button" class="tb-btn-help" data-guide-id="ol-list" title="Show Numbered List example">?</button>
-          </div>
-        </div>
+        <span class="toolbar-spacer" aria-hidden="true"></span>
 
-        <div id="overviewToolbarGroup" class="toolbar-group">
-          <span class="toolbar-label">Overview</span>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-overview-action="focus-title">Course H1</button>
-            <button type="button" class="tb-btn-help" data-guide-id="course-header">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-overview-action="focus-banner">Banner</button>
-            <button type="button" class="tb-btn-help" data-guide-id="banner-img">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-overview-action="add-table">+ Table</button>
-            <button type="button" class="tb-btn-help" data-guide-id="data-table">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-overview-action="toggle-divider">Divider</button>
-            <button type="button" class="tb-btn-help" data-guide-id="section-divider">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-overview-action="toggle-purpose">Purpose</button>
-            <button type="button" class="tb-btn-help" data-guide-id="purpose-card">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-overview-action="toggle-credentials">VM Creds</button>
-            <button type="button" class="tb-btn-help" data-guide-id="lab-note">?</button>
-          </div>
-        </div>
-
-        <div id="stepsToolbarGroup" class="toolbar-group hidden">
-          <span class="toolbar-label">Steps</span>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="focus-header">Section H3</button>
-            <button type="button" class="tb-btn-help" data-guide-id="lab-header">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="add-step">+ Step Row</button>
-            <button type="button" class="tb-btn-help" data-guide-id="lab-table">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="add-context">+ Context</button>
-            <button type="button" class="tb-btn-help" data-guide-id="step-context">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="add-table">+ Table</button>
-            <button type="button" class="tb-btn-help" data-guide-id="data-table">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="add-vm-creds">+ VM Creds</button>
-            <button type="button" class="tb-btn-help" data-guide-id="lab-note">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="add-terminal">+ Terminal</button>
-            <button type="button" class="tb-btn-help" data-guide-id="term-box">?</button>
-          </div>
-          <div class="tb-btn-wrap">
-            <button type="button" class="tb-btn-main" data-steps-action="add-image">+ Image</button>
-            <button type="button" class="tb-btn-help" data-guide-id="step-inline-img">?</button>
-          </div>
-        </div>
-
-        <div class="toolbar-group">
-          <button type="button" id="btnShowGuideModal" class="btn btn-xs btn-blue">Button Demo Guide</button>
-        </div>
+        <button type="button" class="tb-btn tb-btn-help-drawer" data-open-drawer="syntaxDrawer" aria-controls="syntaxDrawer" aria-expanded="false" aria-label="Syntax Help" data-tip="Markup shortcuts &amp; element reference">
+          <svg class="ico ico-sm" aria-hidden="true"><use href="#i-help"></use></svg>
+          <span class="tb-lbl">Syntax Help</span>
+        </button>
       </div>
 
       <!-- Editor Body -->
-      <div id="editorBody" class="pane-body">
+      <div id="editorBody" class="pane-body editor-body">
         <!-- Chapter Consolidation Banner (shown when node has children) -->
-        <div id="chapterConsolidateBanner" class="card card-amber hidden">
-          <div class="card-header">
-            <span class="card-title">Chapter Node with Child Steps (<span id="chapterChildCount">0</span>)</span>
-            <button type="button" id="btnConsolidateChapter" class="btn btn-sm btn-primary">
+        <div id="chapterConsolidateBanner" class="callout callout-amber hidden">
+          <div class="callout-head">
+            <span class="callout-title">Chapter Node with Child Steps (<span id="chapterChildCount">0</span>)</span>
+            <button type="button" id="btnConsolidateChapter" class="btn btn-primary btn-sm">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#i-wand"></use></svg>
               Consolidate Chapter Steps into VLP Table
             </button>
           </div>
-          <p class="muted-hint" style="margin:0;">
+          <p class="callout-text">
             Cleans legacy Word/CKEditor formatting, extracts "What you are doing / Why this matters" context blocks, maps screenshots 1-to-1 inline inside table rows, and combines child micro-steps into a formatted VLP <code>.lab-wrapper</code> procedural page.
           </p>
         </div>
 
         <!-- Course Overview Form -->
-        <div id="overviewEditor" class="hidden">
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">Course / Introduction Header &amp; Banner</span>
-              <span class="muted-hint">.course-overview</span>
-            </div>
-            <div class="grid-2">
-              <div>
-                <label class="field-label" for="ovCourseTitle">Course Title (&lt;h1&gt;, optional)</label>
-                <input id="ovCourseTitle" class="input" type="text" placeholder="e.g. WINDOWS SERVER 2022" />
-              </div>
-              <div>
-                <label class="field-label" for="ovBannerAlt">Banner Alt Text</label>
-                <input id="ovBannerAlt" class="input" type="text" placeholder="e.g. Course Banner" />
+        <div id="overviewEditor" class="hidden acc-group" data-acc-group="overview">
+          <section class="acc" data-acc="ov-header" data-acc-default="open">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Course / Introduction Header &amp; Banner</span>
+                <code class="acc-tag">.course-overview</code>
+              </button>
+              <div class="acc-actions">
+                <button type="button" class="icon-btn icon-btn-sm" data-popout aria-label="Pop out header and banner editor" data-tip="Pop out into a wide panel">
+                  <svg class="ico" aria-hidden="true"><use href="#i-popout"></use></svg>
+                </button>
               </div>
             </div>
-            <div style="margin-top:10px;">
-              <label class="field-label" for="ovBannerSrc">Banner Image (URL, ./images/... path, or Paste/Upload below)</label>
-              <div style="display:flex; gap:8px;">
-                <input id="ovBannerSrc" class="input" type="text" placeholder="e.g. ./images/banner.png or paste screenshot below" />
-                <label class="btn btn-sm" for="ovBannerFileInput">
-                  Upload
-                  <input id="ovBannerFileInput" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button type="button" id="ovBannerClearBtn" class="btn btn-sm">Clear</button>
+            <div class="acc-body"><div class="acc-body-inner">
+              <div class="grid-2">
+                <div class="field">
+                  <label class="field-label" for="ovCourseTitle">Course Title <span class="field-hint">&lt;h1&gt;, optional</span></label>
+                  <input id="ovCourseTitle" class="input" type="text" placeholder="e.g. WINDOWS SERVER 2022" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ovBannerAlt">Banner Alt Text</label>
+                  <input id="ovBannerAlt" class="input" type="text" placeholder="e.g. Course Banner" />
+                </div>
               </div>
-              <div id="ovBannerDropzone" class="dropzone" tabindex="0" style="margin-top:8px;">
-                Click here and press <strong>Ctrl+V</strong> to paste a banner screenshot, or drag &amp; drop an image file.
+              <div class="field">
+                <label class="field-label" for="ovBannerSrc">Banner Image <span class="field-hint">URL, ./images/... path, or paste / upload</span></label>
+                <div class="input-group">
+                  <input id="ovBannerSrc" class="input" type="text" placeholder="e.g. ./images/banner.png or paste screenshot below" />
+                  <label class="btn btn-secondary" for="ovBannerFileInput">
+                    <svg class="ico ico-sm" aria-hidden="true"><use href="#i-upload"></use></svg>
+                    Upload
+                    <input id="ovBannerFileInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button type="button" id="ovBannerClearBtn" class="btn btn-ghost">Clear</button>
+                </div>
+                <div id="ovBannerDropzone" class="dropzone" tabindex="0">
+                  <svg class="ico" aria-hidden="true"><use href="#i-image"></use></svg>
+                  <span>Click here and press <kbd>Ctrl+V</kbd> to paste a banner screenshot, or drag &amp; drop an image file.</span>
+                </div>
               </div>
-            </div>
-          </div>
+            </div></div>
+          </section>
 
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">Overview Paragraphs</span>
-              <span class="muted-hint">Highlight text &amp; click UI Target / Command / Key Press, or type **UI**, `cmd`, [[Key]]</span>
+          <section class="acc" data-acc="ov-paragraphs">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Overview Paragraphs</span>
+              </button>
+              <div class="acc-actions">
+                <span class="acc-hint" data-tip="Highlight text &amp; use the toolbar, or type **UI**, `cmd`, [[Key]]">**UI** `cmd` [[Key]]</span>
+              </div>
             </div>
-            <textarea id="ovOverviewText" class="textarea" rows="5" data-track-selection="true" placeholder="Paste or type course/section introduction paragraphs (blank line separates paragraphs)..."></textarea>
-            <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+            <div class="acc-body"><div class="acc-body-inner">
+              <textarea id="ovOverviewText" class="textarea" rows="6" data-track-selection="true" aria-label="Overview paragraphs" placeholder="Paste or type course/section introduction paragraphs (blank line separates paragraphs)..."></textarea>
+              <label class="check-row">
                 <input id="ovShowDivider" type="checkbox" checked />
                 <span>Include Section Divider (<code>&lt;hr class="section-divider" /&gt;</code>) before red callout boxes</span>
               </label>
-            </div>
-          </div>
+            </div></div>
+          </section>
 
-          <div id="ovTablesCard" class="card">
-            <div class="card-header">
-              <span class="card-title">Overview / Chapter Data Tables (.vlp-data-table)</span>
-              <button type="button" id="btnAddOverviewTable" class="btn btn-xs btn-blue">+ Add Table</button>
+          <section id="ovTablesCard" class="acc" data-acc="ov-tables">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Overview / Chapter Data Tables</span>
+                <code class="acc-tag">.vlp-data-table</code>
+                <span class="chip chip-count" data-count-of="#ovTablesContainer > .tbl-builder-card"></span>
+              </button>
+              <div class="acc-actions">
+                <button type="button" id="btnAddOverviewTable" class="btn btn-secondary btn-sm" data-acc-open="ov-tables">
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add Table
+                </button>
+                <button type="button" class="icon-btn icon-btn-sm" data-popout aria-label="Pop out data tables editor" data-tip="Pop out into a wide panel">
+                  <svg class="ico" aria-hidden="true"><use href="#i-popout"></use></svg>
+                </button>
+              </div>
             </div>
-            <div id="ovTablesContainer"></div>
-          </div>
+            <div class="acc-body"><div class="acc-body-inner">
+              <div id="ovTablesContainer"></div>
+              <p class="empty-hint">No tables yet. Use <strong>Add Table</strong> to build a <code>.vlp-data-table</code>.</p>
+            </div></div>
+          </section>
 
-          <div class="card card-red">
-            <div class="card-header">
-              <label class="card-title" style="cursor:pointer;">
-                <input id="ovPurposeEnabled" type="checkbox" />
-                <span>Callout #1: Instructional Purpose Card (.purpose-card)</span>
-              </label>
-              <span class="badge">Manual Start Only</span>
+          <section class="acc acc-callout" data-acc="ov-purpose">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Callout #1: Instructional Purpose Card</span>
+                <code class="acc-tag">.purpose-card</code>
+              </button>
+              <div class="acc-actions">
+                <span class="badge">Manual Start Only</span>
+                <label class="switch" data-tip="Include this callout in the page">
+                  <input id="ovPurposeEnabled" type="checkbox" data-acc-open="ov-purpose" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Include Instructional Purpose Card</span>
+                </label>
+              </div>
             </div>
-            <div id="ovPurposeFields" class="hidden">
-              <label class="field-label" for="ovPurposeTitle">Heading</label>
-              <input id="ovPurposeTitle" class="input" type="text" value="INSTRUCTIONAL PURPOSE" />
-              <label class="field-label" for="ovPurposeText" style="margin-top:8px;">Purpose Paragraphs</label>
-              <textarea id="ovPurposeText" class="textarea" rows="3" data-track-selection="true" placeholder="Describe the instructional purpose and objectives..."></textarea>
-            </div>
-          </div>
+            <div class="acc-body"><div class="acc-body-inner">
+              <div id="ovPurposeFields" class="hidden">
+                <div class="field">
+                  <label class="field-label" for="ovPurposeTitle">Heading</label>
+                  <input id="ovPurposeTitle" class="input" type="text" value="INSTRUCTIONAL PURPOSE" />
+                </div>
+                <div class="field">
+                  <label class="field-label" for="ovPurposeText">Purpose Paragraphs</label>
+                  <textarea id="ovPurposeText" class="textarea" rows="3" data-track-selection="true" placeholder="Describe the instructional purpose and objectives..."></textarea>
+                </div>
+              </div>
+              <p class="empty-hint">Switch this callout on to add an instructional purpose card.</p>
+            </div></div>
+          </section>
 
-          <div class="card card-red">
-            <div class="card-header">
-              <label class="card-title" style="cursor:pointer;">
-                <input id="ovCredEnabled" type="checkbox" />
-                <span>Callout #2: Target VM Credentials Card (.lab-note)</span>
-              </label>
-              <button type="button" id="btnAddOverviewCred" class="btn btn-xs">+ Add VM System</button>
+          <section class="acc acc-callout" data-acc="ov-creds">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Callout #2: Target VM Credentials Card</span>
+                <code class="acc-tag">.lab-note</code>
+                <span class="chip chip-count" data-count-of="#ovCredListContainer > .cred-entry-card"></span>
+              </button>
+              <div class="acc-actions">
+                <button type="button" id="btnAddOverviewCred" class="btn btn-secondary btn-sm" data-acc-open="ov-creds">
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add VM System
+                </button>
+                <label class="switch" data-tip="Include this callout in the page">
+                  <input id="ovCredEnabled" type="checkbox" data-acc-open="ov-creds" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Include Target VM Credentials Card</span>
+                </label>
+              </div>
             </div>
-            <div id="ovCredFields" class="hidden">
-              <label class="field-label" for="ovCredTitle">Card Heading</label>
-              <input id="ovCredTitle" class="input" type="text" value="Target VM Credentials" />
-              <div id="ovCredListContainer" style="margin-top:8px;"></div>
-            </div>
-          </div>
+            <div class="acc-body"><div class="acc-body-inner">
+              <div id="ovCredFields" class="hidden">
+                <div class="field">
+                  <label class="field-label" for="ovCredTitle">Card Heading</label>
+                  <input id="ovCredTitle" class="input" type="text" value="Target VM Credentials" />
+                </div>
+                <div id="ovCredListContainer"></div>
+              </div>
+              <p class="empty-hint">Switch this callout on (or add a VM system) to list target machines and credentials.</p>
+            </div></div>
+          </section>
         </div>
 
         <!-- Procedural Steps Form -->
-        <div id="stepsEditor" class="hidden">
+        <div id="stepsEditor" class="hidden acc-group" data-acc-group="steps">
           <!-- Raw Text Quick Converter (starts hidden by default) -->
-          <div class="card">
-            <div class="card-header">
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span class="card-title">Raw Text &rarr; Procedural Steps Converter (Native, No AI)</span>
-                <button type="button" class="tb-btn-help" data-guide-id="raw-text-converter" title="Open explanation &amp; live example in Button Demo Guide">?</button>
+          <section class="acc acc-tool" data-acc-proxy="btnToggleQuickPaste">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false" data-proxy-click="btnToggleQuickPaste">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <svg class="ico ico-sm acc-lead-ico" aria-hidden="true"><use href="#i-wand"></use></svg>
+                <span class="acc-title">Raw Text &rarr; Procedural Steps Converter</span>
+                <span class="chip">Native &bull; No AI</span>
+              </button>
+              <div class="acc-actions">
+                <button type="button" id="btnToggleQuickPaste" class="btn btn-ghost btn-sm" aria-expanded="false" aria-controls="quickPastePanel">Show Converter</button>
               </div>
-              <button type="button" id="btnToggleQuickPaste" class="btn btn-xs" aria-expanded="false" aria-controls="quickPastePanel">Show Converter</button>
             </div>
             <div id="quickPastePanel" class="hidden">
-              <div class="quick-paste-controls">
-                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                  <label class="field-label" for="quickPasteModeSelect" style="margin:0;">Split Mode:</label>
-                  <select id="quickPasteModeSelect" class="select quick-paste-mode-select" aria-label="Raw Text Split Mode">
-                    <option value="smart">Smart (Numbered Steps or Blank-Line Paragraphs)</option>
-                    <option value="numbered">Numbered Steps Only (1. / Step 1:)</option>
-                    <option value="paragraph">Blank-Line Paragraphs</option>
-                    <option value="line">Line-by-Line (1 Line = 1 Step)</option>
-                  </select>
-                  <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; cursor:pointer;">
-                    <input id="quickPasteUnwrapToggle" type="checkbox" checked />
-                    <span>Unwrap wrapped paragraph lines</span>
-                  </label>
+              <div class="acc-body-inner">
+                <div class="quick-paste-controls">
+                  <div class="quick-paste-options">
+                    <label class="field-label field-label-inline" for="quickPasteModeSelect">Split Mode</label>
+                    <select id="quickPasteModeSelect" class="select select-sm quick-paste-mode-select" aria-label="Raw Text Split Mode">
+                      <option value="smart">Smart (Numbered Steps or Blank-Line Paragraphs)</option>
+                      <option value="numbered">Numbered Steps Only (1. / Step 1:)</option>
+                      <option value="paragraph">Blank-Line Paragraphs</option>
+                      <option value="line">Line-by-Line (1 Line = 1 Step)</option>
+                    </select>
+                    <label class="check-row check-row-inline">
+                      <input id="quickPasteUnwrapToggle" type="checkbox" checked />
+                      <span>Unwrap wrapped paragraph lines</span>
+                    </label>
+                  </div>
+                  <span id="quickPastePreviewBadge" class="badge">0 steps</span>
                 </div>
-                <span id="quickPastePreviewBadge" class="badge">0 steps</span>
-              </div>
-              <textarea id="quickPasteInput" class="textarea" rows="5" placeholder="Paste raw numbered steps or multi-line paragraphs here (wrapped paragraphs stay intact):&#10;1. Click **Start**, type `gpedit.msc`, and press [[Enter]].&#10;Context: Opening Local Group Policy Editor for baseline firewall setup.&#10;2. Run `whoami` to verify your account."></textarea>
-              <div id="quickPasteStatusBox" class="quick-paste-status hidden" role="status" aria-live="polite"></div>
-              <div style="display:flex; align-items:center; justify-content:space-between; margin-top:8px; flex-wrap:wrap; gap:8px;">
-                <span class="muted-hint">Supports <code>1.</code> / <code>Step 1:</code>, blank-line paragraphs, <code>Context:</code>, <code>**UI**</code>, <code>`cmd`</code>, <code>[[Key]]</code>, and <code>```term</code> blocks. Click <strong>?</strong> above for full guide.</span>
-                <div style="display:flex; gap:6px;">
-                  <button type="button" id="btnQuickPasteAppend" class="btn btn-sm">Append Steps</button>
-                  <button type="button" id="btnQuickPasteReplace" class="btn btn-sm btn-primary">Replace Steps</button>
+                <textarea id="quickPasteInput" class="textarea textarea-mono" rows="6" aria-label="Raw text to convert" placeholder="Paste raw numbered steps or multi-line paragraphs here (wrapped paragraphs stay intact):&#10;1. Click **Start**, type `gpedit.msc`, and press [[Enter]].&#10;Context: Opening Local Group Policy Editor for baseline firewall setup.&#10;2. Run `whoami` to verify your account."></textarea>
+                <div id="quickPasteStatusBox" class="quick-paste-status hidden" role="status" aria-live="polite"></div>
+                <div class="quick-paste-footer">
+                  <span class="muted-hint">Supports <code>1.</code> / <code>Step 1:</code>, blank-line paragraphs, <code>Context:</code>, <code>**UI**</code>, <code>`cmd`</code>, <code>[[Key]]</code>, and <code>```term</code> blocks.
+                    <button type="button" class="link-btn" data-guide-id="raw-text-converter" title="Open explanation &amp; live example in Button Demo Guide">How it works</button>
+                  </span>
+                  <div class="btn-row">
+                    <button type="button" id="btnQuickPasteAppend" class="btn btn-secondary btn-sm">Append Steps</button>
+                    <button type="button" id="btnQuickPasteReplace" class="btn btn-primary btn-sm">Replace Steps</button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          </section>
 
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">Section Header, Intro Tables &amp; Page VM Credentials</span>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <button type="button" id="btnAddStepsIntroTable" class="btn btn-xs btn-blue">+ Intro Table</button>
-                <span class="muted-hint">.lab-wrapper</span>
+          <section class="acc" data-acc="st-header" data-acc-default="open">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Section Header &amp; Intro Tables</span>
+                <code class="acc-tag">.lab-wrapper</code>
+                <span class="chip chip-count" data-count-of="#stTablesContainer > .tbl-builder-card" data-count-suffix=" table|tables"></span>
+              </button>
+              <div class="acc-actions">
+                <button type="button" id="btnAddStepsIntroTable" class="btn btn-secondary btn-sm" data-acc-open="st-header">
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>Intro Table
+                </button>
+                <button type="button" class="icon-btn icon-btn-sm" data-popout aria-label="Pop out section header editor" data-tip="Pop out into a wide panel">
+                  <svg class="ico" aria-hidden="true"><use href="#i-popout"></use></svg>
+                </button>
               </div>
             </div>
-            <label class="field-label" for="stSectionTitle">Section Header (&lt;h3&gt; inside .lab-header)</label>
-            <input id="stSectionTitle" class="input" type="text" placeholder="e.g. Access Server Manager and Configure System Time" />
-            <label class="field-label" for="stIntroText" style="margin-top:8px;">Introductory Context Paragraphs (optional)</label>
-            <textarea id="stIntroText" class="textarea" rows="3" data-track-selection="true" placeholder="Explain the task and operational importance..."></textarea>
-            <div id="stTablesContainer" style="margin-top:10px;"></div>
-            <div class="card card-red" style="margin-top:10px; margin-bottom:0;">
-              <div class="card-header">
-                <label class="card-title" style="cursor:pointer;">
-                  <input id="stCredEnabled" type="checkbox" />
-                  <span>Page-Level VM Credentials (.lab-note above Step Table)</span>
+            <div class="acc-body"><div class="acc-body-inner">
+              <div class="field">
+                <label class="field-label" for="stSectionTitle">Section Header <span class="field-hint">&lt;h3&gt; inside .lab-header</span></label>
+                <input id="stSectionTitle" class="input" type="text" placeholder="e.g. Access Server Manager and Configure System Time" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="stIntroText">Introductory Context Paragraphs <span class="field-hint">optional</span></label>
+                <textarea id="stIntroText" class="textarea" rows="3" data-track-selection="true" placeholder="Explain the task and operational importance..."></textarea>
+              </div>
+              <div id="stTablesContainer"></div>
+            </div></div>
+          </section>
+
+          <section class="acc acc-callout" data-acc="st-creds">
+            <div class="acc-head">
+              <button type="button" class="acc-toggle" aria-expanded="false">
+                <svg class="ico ico-sm acc-chevron" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                <span class="acc-title">Page-Level VM Credentials</span>
+                <code class="acc-tag">.lab-note</code>
+                <span class="chip chip-count" data-count-of="#stCredListContainer > .cred-entry-card"></span>
+              </button>
+              <div class="acc-actions">
+                <button type="button" id="btnAddStepsCred" class="btn btn-secondary btn-sm" data-acc-open="st-creds">
+                  <svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>Add VM System
+                </button>
+                <label class="switch" data-tip="Show a credentials card above the step table">
+                  <input id="stCredEnabled" type="checkbox" data-acc-open="st-creds" />
+                  <span class="switch-track" aria-hidden="true"></span>
+                  <span class="sr-only">Include Page-Level VM Credentials</span>
                 </label>
-                <button type="button" id="btnAddStepsCred" class="btn btn-xs">+ Add VM System</button>
               </div>
+            </div>
+            <div class="acc-body"><div class="acc-body-inner">
               <div id="stCredFields" class="hidden">
-                <label class="field-label" for="stCredTitle">Card Heading</label>
-                <input id="stCredTitle" class="input" type="text" value="Target VM Credentials" />
-                <div id="stCredListContainer" style="margin-top:8px;"></div>
+                <div class="field">
+                  <label class="field-label" for="stCredTitle">Card Heading</label>
+                  <input id="stCredTitle" class="input" type="text" value="Target VM Credentials" />
+                </div>
+                <div id="stCredListContainer"></div>
               </div>
+              <p class="empty-hint">Switch on to show a <code>.lab-note</code> credentials card above the step table.</p>
+            </div></div>
+          </section>
+
+          <div class="steps-list-head">
+            <h3 class="section-heading">Procedural Steps <span class="chip chip-count" data-count-of="#stepsContainer > .step-card"></span></h3>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost btn-sm" data-step-collapse="collapse">Collapse all</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-step-collapse="expand">Expand all</button>
             </div>
           </div>
 
-          <div id="stepsContainer"></div>
+          <div id="stepsContainer" class="steps-container"></div>
 
-          <div style="display:flex; justify-content:center; margin:10px 0 20px;">
-            <button type="button" id="btnAddStepBottom" class="btn btn-blue">+ Add Procedural Step</button>
+          <div class="add-step-row">
+            <button type="button" id="btnAddStepBottom" class="btn btn-dashed">
+              <svg class="ico ico-sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+              Add Procedural Step
+            </button>
           </div>
         </div>
 
         <!-- Raw / Imported HTML Mode -->
         <div id="rawEditor" class="hidden">
-          <div class="card card-amber">
-            <div class="card-header">
-              <span class="card-title">Legacy / Imported HTML Mode</span>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button type="button" id="btnConvertRawToSteps" class="btn btn-sm btn-primary">Convert Page to Procedural Steps</button>
-                <button type="button" id="btnConvertRawToOverview" class="btn btn-sm btn-blue">Convert Page to Course Overview</button>
+          <div class="callout callout-amber">
+            <div class="callout-head">
+              <span class="callout-title">Legacy / Imported HTML Mode</span>
+              <div class="btn-row">
+                <button type="button" id="btnConvertRawToSteps" class="btn btn-primary btn-sm">Convert Page to Procedural Steps</button>
+                <button type="button" id="btnConvertRawToOverview" class="btn btn-secondary btn-sm">Convert Page to Course Overview</button>
               </div>
             </div>
-            <p class="muted-hint" style="margin:0;">
+            <p class="callout-text">
               This node currently preserves imported or custom HTML verbatim so nothing is lost on XML export. Click a convert button above to strip Word/CKEditor inline clutter and standardize it into the official VLP HTML format.
             </p>
           </div>
 
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">Raw HTML Content</span>
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Raw HTML Content</span>
               <span class="muted-hint">Toolbar inline buttons work here too</span>
             </div>
-            <textarea id="rawHtmlTextarea" class="textarea textarea-mono" rows="20" data-track-selection="true"></textarea>
-          </div>
+            <textarea id="rawHtmlTextarea" class="textarea textarea-mono" rows="20" data-track-selection="true" aria-label="Raw HTML content"></textarea>
+          </section>
         </div>
       </div>
     </section>
 
-    <!-- Right Pane: Live VLP Preview & HTML/XML Output -->
-    <section class="pane" data-pane="preview" aria-label="VLP Preview and Output">
-      <div class="pane-header preview-pane-header">
-        <div class="segmented" role="tablist">
-          <button type="button" id="outTabPreview" class="active" data-out-tab="preview">Live VLP Preview</button>
-          <button type="button" id="outTabHtml" data-out-tab="html">HTML (&lt;/&gt; Source)</button>
-          <button type="button" id="outTabXml" data-out-tab="xml">Node XML</button>
-        </div>
+    <div class="pane-resizer" data-resize="preview" role="separator" aria-orientation="vertical" aria-label="Resize preview pane" tabindex="0"></div>
 
-        <div class="preview-controls-right">
-          <select id="previewRatioSelect" class="select preview-ratio-select" aria-label="VLP Split-Screen Panel Ratio" title="Preview VLP Split-Screen Panel Width">
-            <option value="auto">Auto (100%)</option>
-            <option value="360">VLP 1/3 Taskbar (360px)</option>
-            <option value="520">VLP 1/2 Split (520px)</option>
-            <option value="900">Desktop (900px)</option>
-          </select>
-          <div id="previewThemeToggleWrap" class="segmented" role="group" aria-label="Preview Theme">
-            <button type="button" id="themeBtnLight" data-preview-theme="light">Light Mode</button>
-            <button type="button" id="themeBtnDark" class="active" data-preview-theme="dark">VLP Dark Mode</button>
-          </div>
+    <!-- Right Pane: Live VLP Preview & HTML/XML Output -->
+    <section class="pane pane-preview" data-pane="preview" aria-label="VLP Preview and Output">
+      <div class="preview-rail">
+        <button type="button" class="rail-tab" data-ui-action="preview-restore" aria-label="Show preview pane">
+          <svg class="ico" aria-hidden="true"><use href="#i-chevrons-left"></use></svg>
+          <span class="rail-tab-label">Live Preview</span>
+        </button>
+      </div>
+
+      <div class="pane-header preview-pane-header">
+        <div class="segmented" role="tablist" aria-label="Output view">
+          <button type="button" id="outTabPreview" class="active" data-out-tab="preview" role="tab">Live VLP Preview</button>
+          <button type="button" id="outTabHtml" data-out-tab="html" role="tab">HTML (&lt;/&gt; Source)</button>
+          <button type="button" id="outTabXml" data-out-tab="xml" role="tab">Node XML</button>
+        </div>
+        <div class="pane-header-actions">
+          <button type="button" class="icon-btn" data-ui-action="preview-expand" aria-pressed="false" aria-label="Expand preview" data-tip="Expand preview to full width">
+            <svg class="ico ico-expand" aria-hidden="true"><use href="#i-maximize"></use></svg>
+            <svg class="ico ico-shrink" aria-hidden="true"><use href="#i-minimize"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" data-ui-action="preview-collapse" aria-label="Collapse preview" data-tip="Collapse preview · Ctrl+.">
+            <svg class="ico" aria-hidden="true"><use href="#i-chevrons-right"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="preview-subbar">
+        <span class="subbar-label" aria-hidden="true">
+          <svg class="ico ico-sm" aria-hidden="true"><use href="#i-monitor"></use></svg>
+        </span>
+        <select id="previewRatioSelect" class="select select-sm preview-ratio-select" aria-label="VLP Split-Screen Panel Ratio" title="Preview VLP Split-Screen Panel Width">
+          <option value="auto">Auto (100%)</option>
+          <option value="360">VLP 1/3 Taskbar (360px)</option>
+          <option value="520">VLP 1/2 Split (520px)</option>
+          <option value="900">Desktop (900px)</option>
+        </select>
+        <div id="colorThemeDropdown" class="theme-dropdown">
+          <button type="button" id="btnColorTheme" class="btn btn-secondary btn-sm theme-dropdown-btn" aria-haspopup="listbox" aria-expanded="false" data-tip="VLP color theme for the preview and exported HTML">
+            <span class="sr-only">VLP color theme:</span>
+            <span id="colorThemeSwatch" class="theme-swatch-dot" aria-hidden="true"></span>
+            <span id="colorThemeLabel" class="theme-dropdown-label">Crimson &amp; Slate</span>
+            <svg class="ico ico-sm dropdown-caret" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+          </button>
+          <div id="colorThemeMenu" class="menu-popover theme-menu-popover hidden" role="listbox" aria-label="Color Theme Palette"></div>
+        </div>
+        <div id="previewThemeToggleWrap" class="segmented segmented-sm" role="group" aria-label="Preview Theme">
+          <button type="button" id="themeBtnLight" data-preview-theme="light">Light Mode</button>
+          <button type="button" id="themeBtnDark" class="active" data-preview-theme="dark">VLP Dark Mode</button>
         </div>
       </div>
 
@@ -490,42 +758,146 @@
       </div>
 
       <div class="output-footer">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <label class="field-label" style="margin:0;" for="copyImageModeSelect">Copied HTML Images:</label>
-          <select id="copyImageModeSelect" class="select" style="width:auto; padding:4px 8px; font-size:12px;">
+        <div class="footer-field">
+          <label class="field-label field-label-inline" for="copyImageModeSelect">Copied HTML Images</label>
+          <select id="copyImageModeSelect" class="select select-sm">
             <option value="vlp">./images/&lt;uuid&gt;.png (VLP Standard)</option>
             <option value="base64">Inline Base64 Data URI (Standalone)</option>
           </select>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
-          <span id="htmlStatsLabel" class="muted-hint">0 chars</span>
-          <button type="button" id="btnCopyHtml" class="btn btn-sm btn-primary">Copy VLP HTML</button>
+        <div class="footer-right">
+          <span id="htmlStatsLabel" class="muted-hint mono">0 chars</span>
+          <button type="button" id="btnCopyHtml" class="btn btn-primary">
+            <svg class="ico ico-sm" aria-hidden="true"><use href="#i-copy"></use></svg>
+            Copy VLP HTML
+          </button>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- Drawer: Syntax Help (replaces the per-button "?" helpers) -->
+  <aside id="syntaxDrawer" class="drawer" role="dialog" aria-modal="false" aria-labelledby="syntaxDrawerTitle" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2 id="syntaxDrawerTitle" class="drawer-title">Syntax Help</h2>
+        <p class="drawer-sub">Markup shortcuts and a live example for every VLP element.</p>
+      </div>
+      <button type="button" class="icon-btn" data-close-drawer aria-label="Close syntax help">
+        <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <section class="help-section">
+        <h3 class="help-heading">Markup shortcuts</h3>
+        <dl class="syntax-list">
+          <div class="syntax-row"><dt><code>**Start**</code> or <code>[ui]Start[/ui]</code></dt><dd>UI Target &mdash; buttons, menus, fields</dd></div>
+          <div class="syntax-row"><dt><code>`whoami`</code></dt><dd>Command / credential (<code>code.cmd-inline</code>)</dd></div>
+          <div class="syntax-row"><dt><code>[[Enter]]</code></dt><dd>Key press badge (<code>kbd.key-press</code>)</dd></div>
+          <div class="syntax-row"><dt><kbd>Ctrl</kbd>+<kbd>B</kbd> &nbsp;<kbd>Ctrl</kbd>+<kbd>I</kbd> &nbsp;<kbd>Ctrl</kbd>+<kbd>U</kbd></dt><dd>Bold, italic, underline</dd></div>
+          <div class="syntax-row"><dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></dt><dd>Strikethrough</dd></div>
+          <div class="syntax-row"><dt>Blank line</dt><dd>Starts a new paragraph</dd></div>
+          <div class="syntax-row"><dt><kbd>Ctrl</kbd>+<kbd>V</kbd> on a step</dt><dd>Pastes a screenshot inline</dd></div>
+        </dl>
+      </section>
+
+      <section class="help-section">
+        <h3 class="help-heading">Raw text converter</h3>
+        <dl class="syntax-list">
+          <div class="syntax-row"><dt><code>1.</code> / <code>Step 1:</code></dt><dd>Starts a numbered procedural step</dd></div>
+          <div class="syntax-row"><dt><code>Context:</code></dt><dd>Highlighted context block for the step</dd></div>
+          <div class="syntax-row"><dt><code>```term</code></dt><dd>Terminal verification block</dd></div>
+        </dl>
+      </section>
+
+      <section class="help-section">
+        <h3 class="help-heading">Element reference</h3>
+        <p class="help-sub">Opens the live demo in the Button Demo Guide.</p>
+        <div class="guide-link-group">
+          <h4 class="guide-link-heading">Inline</h4>
+          <button type="button" class="guide-link" data-guide-id="ui-target"><span>UI Target</span><code>.ui-target</code></button>
+          <button type="button" class="guide-link" data-guide-id="cmd-inline"><span>Command / Credential</span><code>.cmd-inline</code></button>
+          <button type="button" class="guide-link" data-guide-id="key-press"><span>Key Press</span><code>.key-press</code></button>
+        </div>
+        <div class="guide-link-group">
+          <h4 class="guide-link-heading">Text</h4>
+          <button type="button" class="guide-link" data-guide-id="bold"><span>Bold</span><code>&lt;strong&gt;</code></button>
+          <button type="button" class="guide-link" data-guide-id="italic"><span>Italic</span><code>&lt;em&gt;</code></button>
+          <button type="button" class="guide-link" data-guide-id="underline"><span>Underline</span><code>&lt;u&gt;</code></button>
+          <button type="button" class="guide-link" data-guide-id="strike"><span>Strikethrough</span><code>&lt;s&gt;</code></button>
+          <button type="button" class="guide-link" data-guide-id="highlight"><span>Highlight</span><code>&lt;mark&gt;</code></button>
+          <button type="button" class="guide-link" data-guide-id="ul-list"><span>Bullet List</span><code>&lt;ul&gt;</code></button>
+          <button type="button" class="guide-link" data-guide-id="ol-list"><span>Numbered List</span><code>&lt;ol&gt;</code></button>
+        </div>
+        <div class="guide-link-group">
+          <h4 class="guide-link-heading">Course overview</h4>
+          <button type="button" class="guide-link" data-guide-id="course-header"><span>Course Header (H1)</span><code>.course-overview</code></button>
+          <button type="button" class="guide-link" data-guide-id="banner-img"><span>Banner Image</span><code>img</code></button>
+          <button type="button" class="guide-link" data-guide-id="section-divider"><span>Section Divider</span><code>.section-divider</code></button>
+          <button type="button" class="guide-link" data-guide-id="purpose-card"><span>Instructional Purpose Card</span><code>.purpose-card</code></button>
+          <button type="button" class="guide-link" data-guide-id="lab-note"><span>Target VM Credentials Card</span><code>.lab-note</code></button>
+          <button type="button" class="guide-link" data-guide-id="data-table"><span>Data Table</span><code>.vlp-data-table</code></button>
+        </div>
+        <div class="guide-link-group">
+          <h4 class="guide-link-heading">Procedural steps</h4>
+          <button type="button" class="guide-link" data-guide-id="lab-header"><span>Lab Section Header (H3)</span><code>.lab-header</code></button>
+          <button type="button" class="guide-link" data-guide-id="lab-table"><span>Procedural Step Row</span><code>.lab-table</code></button>
+          <button type="button" class="guide-link" data-guide-id="step-context"><span>Context Highlight Block</span><code>.step-context</code></button>
+          <button type="button" class="guide-link" data-guide-id="term-box"><span>Terminal Output Box</span><code>.term-box</code></button>
+          <button type="button" class="guide-link" data-guide-id="step-inline-img"><span>Inline Step Image</span><code>.step-inline-img</code></button>
+          <button type="button" class="guide-link" data-guide-id="raw-text-converter"><span>Raw Text Converter</span><code>native</code></button>
+        </div>
+      </section>
+    </div>
+    <div class="drawer-footer">
+      <button type="button" id="btnShowGuideModal" class="btn btn-primary btn-block">
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-book"></use></svg>
+        Open Button Demo Guide
+      </button>
+    </div>
+  </aside>
+
+  <!-- Drawer: Pop-out editor for heavy sections (tables, banner, callouts) -->
+  <aside id="popoutDrawer" class="drawer drawer-popout" role="dialog" aria-modal="false" aria-labelledby="popoutDrawerTitle" hidden>
+    <div class="drawer-header">
+      <div>
+        <h2 id="popoutDrawerTitle" class="drawer-title">Editing</h2>
+        <p class="drawer-sub">Changes apply live &mdash; the preview stays visible.</p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" data-close-drawer>
+        <svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"></use></svg>
+        Done
+      </button>
+    </div>
+    <div id="popoutDrawerBody" class="drawer-body"></div>
+  </aside>
+
+  <div id="drawerScrim" class="drawer-scrim" hidden></div>
+  <div id="uiTooltip" class="ui-tooltip" role="tooltip" hidden></div>
+
   <!-- Modal: Templates, Button Guide & Sample Manuals -->
   <div id="templatesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="templatesModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <div style="display:flex; align-items:center; gap:12px;">
-          <strong id="templatesModalTitle">Templates, Button Demonstrations &amp; Sample Manuals</strong>
+        <div class="modal-header-main">
+          <strong id="templatesModalTitle" class="modal-title">Templates, Button Demonstrations &amp; Sample Manuals</strong>
           <div class="segmented">
             <button type="button" id="modalTabTemplates" class="active" data-modal-tab="templates">Pre-Made Templates</button>
             <button type="button" id="modalTabGuide" data-modal-tab="guide">What Every Button Does</button>
             <button type="button" id="modalTabSamples" data-modal-tab="samples">Reference Manuals</button>
           </div>
         </div>
-        <button type="button" class="btn btn-sm" data-close-modal="templatesModal">Close</button>
+        <button type="button" class="icon-btn" data-close-modal="templatesModal" aria-label="Close">
+          <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
       </div>
       <div id="templatesModalBody" class="modal-body"></div>
       <div class="modal-footer">
-        <label class="checkbox-inline" style="cursor:pointer;">
+        <label class="check-row check-row-inline">
           <input id="chkHideGuideStartup" type="checkbox" />
           <span>Do not show this guide automatically on startup</span>
         </label>
-        <button type="button" class="btn btn-sm btn-primary" data-close-modal="templatesModal">Got It</button>
+        <button type="button" class="btn btn-primary" data-close-modal="templatesModal">Got It</button>
       </div>
     </div>
   </div>
@@ -533,10 +905,10 @@
   <!-- Auth Gate / First-Run Admin Bootstrap / Pending Account Overlay -->
   <div id="authGateOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
     <div class="auth-card">
-      <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+      <div class="auth-brand">
         <div class="brand-mark" aria-hidden="true">VLP</div>
         <div>
-          <h2 id="authGateTitle" style="margin:0;">Sign In to VLP Manual Generator</h2>
+          <h2 id="authGateTitle">Sign In to VLP Manual Generator</h2>
           <div class="muted-hint">Air-Gapped Local Workspace &bull; v0.3.7-beta</div>
         </div>
       </div>
@@ -545,16 +917,16 @@
 
       <!-- Pending Account Overlay -->
       <div id="authPendingView" class="hidden">
-        <div style="background:#232327; border:1px solid #3f3f46; border-radius:10px; padding:14px; margin-bottom:14px;">
-          <strong id="pendingOverlayHeading" style="display:block; margin-bottom:6px;">Account Pending Approval</strong>
-          <p id="pendingOverlayBody" style="margin:0; font-size:12.5px; color:#d4d4d8; line-height:1.5;">
+        <div class="auth-pending-box">
+          <strong id="pendingOverlayHeading" class="auth-pending-heading">Account Pending Approval</strong>
+          <p id="pendingOverlayBody" class="auth-pending-body">
             Your account has been created and is waiting for administrator approval.
           </p>
-          <p id="pendingAdminContact" class="muted-hint" style="margin:10px 0 0;"></p>
+          <p id="pendingAdminContact" class="muted-hint auth-pending-contact"></p>
         </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end;">
-          <button type="button" id="btnPendingRefresh" class="btn btn-sm btn-blue">Check Status</button>
-          <button type="button" id="btnPendingSignOut" class="btn btn-sm">Sign Out</button>
+        <div class="btn-row btn-row-end">
+          <button type="button" id="btnPendingRefresh" class="btn btn-secondary btn-sm">Check Status</button>
+          <button type="button" id="btnPendingSignOut" class="btn btn-ghost btn-sm">Sign Out</button>
         </div>
       </div>
 
@@ -595,16 +967,16 @@
           <input id="authTotpInput" class="owui-input textarea-mono" type="text" maxlength="6" placeholder="123456" autocomplete="one-time-code" />
         </div>
 
-        <div id="authSsoNotice" class="owui-banner-warn hidden" style="margin:8px 0 12px;">
+        <div id="authSsoNotice" class="owui-banner-warn hidden">
           <span id="authSsoLabel">SSO / LDAP configured by administrator (air-gapped offline host).</span>
         </div>
 
-        <button type="submit" id="btnAuthSubmit" class="owui-save-btn" style="width:100%; padding:10px; margin-top:4px;">Sign In</button>
+        <button type="submit" id="btnAuthSubmit" class="owui-save-btn auth-submit">Sign In</button>
       </form>
 
-      <div id="authModeToggleWrap" style="text-align:center; margin-top:14px; font-size:12px; color:#a1a1aa;">
+      <div id="authModeToggleWrap" class="auth-mode-toggle">
         <span id="authModePrompt">Need an account?</span>
-        <button type="button" id="btnToggleAuthMode" style="background:none; border:none; color:#60a5fa; font-weight:600; cursor:pointer; padding:0 4px;">Sign Up</button>
+        <button type="button" id="btnToggleAuthMode" class="link-btn">Sign Up</button>
       </div>
     </div>
   </div>
@@ -614,10 +986,10 @@
     <div class="owui-modal">
       <aside class="owui-sidebar" aria-label="Account and Admin Navigation">
         <div class="owui-sidebar-top">
-          <button type="button" class="btn btn-xs" data-close-modal="accountAdminModal">&larr; Back</button>
+          <button type="button" class="btn btn-ghost btn-xs" data-close-modal="accountAdminModal">&larr; Back</button>
           <span class="owui-sidebar-title">Settings</span>
         </div>
-        <input id="owuiNavSearch" class="owui-search-input" type="text" placeholder="Search settings..." />
+        <input id="owuiNavSearch" class="owui-search-input" type="text" placeholder="Search settings..." aria-label="Search settings" />
         <div class="owui-nav-scroll">
           <div class="owui-nav-heading">Personal</div>
           <button type="button" class="owui-nav-btn active" data-owui-tab="account">Account</button>
@@ -635,21 +1007,23 @@
           </div>
         </div>
         <div class="owui-sidebar-footer">
-          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <div class="owui-footer-user">
             <span id="owuiFooterAvatar" class="user-avatar-dot">U</span>
-            <div style="min-width:0;">
+            <div class="owui-footer-text">
               <div id="owuiFooterName" class="owui-footer-name">User</div>
               <div id="owuiFooterRole" class="owui-footer-role">user</div>
             </div>
           </div>
-          <button type="button" id="btnSignOut" class="btn btn-xs">Sign Out</button>
+          <button type="button" id="btnSignOut" class="btn btn-ghost btn-xs">Sign Out</button>
         </div>
       </aside>
 
       <section class="owui-content">
         <div class="owui-content-header">
           <h3 id="owuiActiveTitle">Account</h3>
-          <button type="button" class="btn btn-xs" data-close-modal="accountAdminModal">Close</button>
+          <button type="button" class="icon-btn" data-close-modal="accountAdminModal" aria-label="Close">
+            <svg class="ico" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
         </div>
         <div id="owuiContentBody" class="owui-content-body"></div>
         <div id="owuiContentFooter" class="owui-content-footer hidden">
@@ -664,6 +1038,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="./ui-shell.js"></script>
   <script src="./vlp-formatter.js"></script>
   <script src="./app.js"></script>
 </body>
