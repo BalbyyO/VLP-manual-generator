@@ -1,36 +1,88 @@
 /**
- * VLP Manual Generator — Crimson & Slate Docusaurus Theme
+ * VLP Manual Generator — Obsidian & Slate Docusaurus Theme with Muted Crimson Accents
  */
 
 :root {
-  --ifm-color-primary: #dc2626;
-  --ifm-color-primary-dark: #c51f1f;
-  --ifm-color-primary-darker: #b91c1c;
-  --ifm-color-primary-darkest: #991b1b;
-  --ifm-color-primary-light: #e03e3e;
-  --ifm-color-primary-lighter: #e44c4c;
-  --ifm-color-primary-lightest: #ef4444;
+  --ifm-color-primary: #b91c1c;
+  --ifm-color-primary-dark: #a61919;
+  --ifm-color-primary-darker: #991b1b;
+  --ifm-color-primary-darkest: #7f1d1d;
+  --ifm-color-primary-light: #c92a2a;
+  --ifm-color-primary-lighter: #d43838;
+  --ifm-color-primary-lightest: #e05252;
   --ifm-code-font-size: 92%;
-  --docusaurus-highlighted-code-line-bg: rgba(220, 38, 38, 0.12);
+  --ifm-background-color: #f8fafc;
+  --ifm-background-surface-color: #ffffff;
+  --ifm-navbar-background-color: rgba(255, 255, 255, 0.88);
+  --ifm-toc-border-color: rgba(15, 23, 42, 0.1);
+  --docusaurus-highlighted-code-line-bg: rgba(185, 28, 28, 0.08);
+
+  --vlp-surface-card: #ffffff;
+  --vlp-surface-subtle: #f1f5f9;
+  --vlp-border: rgba(15, 23, 42, 0.1);
+  --vlp-border-hover: rgba(185, 28, 28, 0.36);
+  --vlp-muted: #475569;
+  --vlp-hero-bg: radial-gradient(ellipse 75% 55% at 50% -10%, rgba(185, 28, 28, 0.08), transparent 68%),
+    linear-gradient(180deg, #f1f5f9 0%, #f8fafc 100%);
+  --vlp-hero-grid: rgba(15, 23, 42, 0.045);
+  --vlp-hero-title: #0f172a;
+  --vlp-hero-subtitle: #475569;
+  --vlp-pill-bg: rgba(15, 23, 42, 0.05);
+  --vlp-pill-text: #334155;
+  --vlp-icon-bg: rgba(185, 28, 28, 0.09);
+  --vlp-code-bg: #0f172a;
+  --vlp-code-text: #e2e8f0;
 }
 
 [data-theme='dark'] {
-  --ifm-color-primary: #ef4444;
-  --ifm-color-primary-dark: #ec2828;
-  --ifm-color-primary-darker: #e51a1a;
-  --ifm-color-primary-darkest: #bd1515;
-  --ifm-color-primary-light: #f26060;
-  --ifm-color-primary-lighter: #f36e6e;
-  --ifm-color-primary-lightest: #f89999;
-  --ifm-background-color: #0b1120;
-  --ifm-background-surface-color: #111827;
-  --docusaurus-highlighted-code-line-bg: rgba(239, 68, 68, 0.22);
+  --ifm-color-primary: #e05252;
+  --ifm-color-primary-dark: #d43f3f;
+  --ifm-color-primary-darker: #c83232;
+  --ifm-color-primary-darkest: #a62424;
+  --ifm-color-primary-light: #e56a6a;
+  --ifm-color-primary-lighter: #ea7c7c;
+  --ifm-color-primary-lightest: #f29d9d;
+  --ifm-background-color: #0b0f17;
+  --ifm-background-surface-color: #111726;
+  --ifm-navbar-background-color: rgba(11, 15, 23, 0.86);
+  --ifm-footer-background-color: #080b12;
+  --ifm-toc-border-color: rgba(148, 163, 184, 0.14);
+  --docusaurus-highlighted-code-line-bg: rgba(224, 82, 82, 0.16);
+
+  --vlp-surface-card: #111726;
+  --vlp-surface-subtle: #161e30;
+  --vlp-border: rgba(148, 163, 184, 0.14);
+  --vlp-border-hover: rgba(224, 82, 82, 0.42);
+  --vlp-muted: #94a3b8;
+  --vlp-hero-bg: radial-gradient(ellipse 75% 55% at 50% -12%, rgba(185, 28, 28, 0.18), transparent 68%),
+    radial-gradient(ellipse 45% 35% at 85% 15%, rgba(56, 189, 248, 0.06), transparent 70%),
+    linear-gradient(180deg, #0d1320 0%, #0b0f17 100%);
+  --vlp-hero-grid: rgba(148, 163, 184, 0.06);
+  --vlp-hero-title: #f8fafc;
+  --vlp-hero-subtitle: #94a3b8;
+  --vlp-pill-bg: rgba(148, 163, 184, 0.1);
+  --vlp-pill-text: #cbd5e1;
+  --vlp-icon-bg: rgba(224, 82, 82, 0.14);
+  --vlp-code-bg: #080b12;
+  --vlp-code-text: #e2e8f0;
+}
+
+.navbar {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--vlp-border);
+  box-shadow: none;
+}
+
+.footer--dark {
+  background-color: #080b12;
+  border-top: 1px solid var(--vlp-border);
 }
 
 .markdown img {
   border-radius: 10px;
-  border: 1px solid var(--ifm-toc-border-color);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--vlp-border);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
   margin: 0.75rem 0 1.25rem;
 }
 
@@ -39,16 +91,18 @@
   flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: center;
-  margin-top: 1rem;
+  margin-top: 1.35rem;
 }
 
 .vlp-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.78rem;
   border-radius: 9999px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  background: var(--vlp-pill-bg);
+  border: 1px solid var(--vlp-border);
+  color: var(--vlp-pill-text);
 }
