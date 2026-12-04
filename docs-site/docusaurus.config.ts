@@ -13,6 +13,7 @@ const config: Config = {
 
   url: 'https://balbyyo.github.io',
   baseUrl: '/VLP-manual-generator/',
+  trailingSlash: false,
 
   organizationName: 'BalbyyO',
   projectName: 'VLP-manual-generator',

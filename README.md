@@ -8,6 +8,7 @@ This application converts raw text, draft notes, and legacy `content.xml` chapte
 
 ## Release & Pre-Packaged Docker Image (`beta 0.3.7`)
 
+- **Live Documentation Site (GitHub Pages)**: [https://balbyyo.github.io/VLP-manual-generator/](https://balbyyo.github.io/VLP-manual-generator/)
 - **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.7-beta`)
 - **GitHub Release (`beta 0.3.7`)**: [v0.3.7-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta)
 - **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.7-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.7-beta/vlp-manual-generator-0.3.7-beta.tar)
