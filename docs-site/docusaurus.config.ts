@@ -109,7 +109,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} VLP Manual HTML Formatter & XML Builder (v0.3.7-beta). Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} VLP Manual HTML Formatter & XML Builder (v0.4.0-beta). Built with Docusaurus.`,
     },
     prism: {
       theme: prismThemes.github,

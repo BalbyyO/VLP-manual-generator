@@ -4756,9 +4756,9 @@
       return;
     }
 
-    const title = '[v0.3.7-beta] Bug Report: ';
+    const title = '[v0.4.0-beta] Bug Report: ';
     const envLines = [
-      '**Version:** v0.3.7-beta',
+      '**Version:** v0.4.0-beta',
       '**Browser Viewport:** ' + window.innerWidth + 'x' + window.innerHeight,
       '**UI Theme:** ' + state.uiTheme + ' | **Preview Theme:** ' + state.previewTheme,
       '',
@@ -4780,7 +4780,7 @@
 
   function renderOwuiAboutTab(body) {
     body.innerHTML =
-      '<div class="owui-section-title">VLP Manual HTML Formatter &amp; XML Builder (v0.3.7-beta)</div>' +
+      '<div class="owui-section-title">VLP Manual HTML Formatter &amp; XML Builder (v0.4.0-beta)</div>' +
       '<p class="owui-row-desc" style="font-size:12.5px; line-height:1.55;">100% air-gapped, deterministic authoring studio supporting VLP HTML5/XML packages, Student Exports (.pdf, .html, .mdx, .rtf), and multi-user local accounts.</p>' +
       '<div style="margin:10px 0 6px;"><button type="button" id="btnAboutReportBug" class="btn btn-sm btn-blue">Report Bug on GitHub</button></div>' +
       '<div class="owui-section-title">PII &amp; Credential Security Architecture</div>' +

@@ -186,15 +186,18 @@ async function main() {
 
     const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
     const stylesCss = fs.readFileSync(path.join(rootDir, 'public', 'styles.css'), 'utf8');
+    const uiShellJs = fs.readFileSync(path.join(rootDir, 'public', 'ui-shell.js'), 'utf8');
     assert(!/https?:\/\//i.test(indexHtml), 'index.html must not reference external CDNs');
     assert(!/https?:\/\//i.test(stylesCss), 'styles.css must not reference external URLs');
+    assert(!/https?:\/\//i.test(uiShellJs), 'ui-shell.js must not reference external URLs');
+    assert(!/\beval\s*\(|new\s+Function\s*\(|javascript:/i.test(uiShellJs), 'ui-shell.js must not use eval, new Function, or javascript: URLs');
   });
 
-  await check('4c. v0.3.7-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
+  await check('4c. v0.4.0-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
     const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
     const appJs = fs.readFileSync(path.join(rootDir, 'public', 'app.js'), 'utf8');
 
-    assert(indexHtml.includes('v0.3.7-beta'), 'index.html badge should display v0.3.7-beta');
+    assert(indexHtml.includes('v0.4.0-beta'), 'index.html badge should display v0.4.0-beta');
     assert(indexHtml.includes('data-owui-tab="projects"'), 'index.html user menu must include My Projects tab');
     assert(appJs.includes('buildCompactImageMap('), 'app.js must deduplicate & strip dataUrl bloat via buildCompactImageMap');
     assert(appJs.includes('parseJsonResponse('), 'app.js must safely parse non-JSON HTTP responses via parseJsonResponse');
@@ -429,7 +432,7 @@ async function main() {
       assert.strictEqual(h.status, 200);
       const healthJson = JSON.parse(h.body.toString());
       assert.strictEqual(healthJson.ok, true);
-      assert.strictEqual(healthJson.version, '0.3.7-beta');
+      assert.strictEqual(healthJson.version, '0.4.0-beta');
       assert(String(healthJson.issueUrl || '').includes('/issues/new'), '/api/health should expose GitHub issueUrl');
 
       const idx = await httpRequest(testPort, 'GET', '/');
@@ -1436,6 +1439,20 @@ async function main() {
       };
       const htmlNoOv = VLP.generateStandaloneManualHtml(noOvManual, { scope: 'full' });
       assert(htmlNoOv.indexOf('<nav class="student-toc"') < htmlNoOv.indexOf('id="sec-1"'), 'Without leading overview, TOC should render at top before sec-1');
+    });
+
+    await check('13. v0.4.0-beta UI Redesign Shell, Sandboxed Preview & Air-Gap Contract', () => {
+      const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
+      const uiShellJs = fs.readFileSync(path.join(rootDir, 'public', 'ui-shell.js'), 'utf8');
+      assert(indexHtml.includes('<script src="./ui-shell.js"></script>'), 'index.html must load local ./ui-shell.js');
+      assert(indexHtml.includes('id="vlpPreviewFrame"') && /id="vlpPreviewFrame"[^>]*sandbox="allow-same-origin"/.test(indexHtml), 'Preview iframe must keep strict sandbox="allow-same-origin"');
+      ['btnToggleSidebar', 'btnMoreMenu', 'btnInsertMenu', 'syntaxDrawer', 'btnGlassToggle', 'popoutDrawer'].forEach((id) => {
+        assert(indexHtml.includes('id="' + id + '"'), 'Redesigned UI shell must preserve #' + id);
+      });
+      ['vlp_ui_layout', 'vlp_ui_surface', 'vlp_ui_accordions'].forEach((key) => {
+        assert(uiShellJs.includes(key), 'ui-shell.js must persist presentation state only in ' + key);
+      });
+      assert(!/https?:\/\//i.test(uiShellJs), 'ui-shell.js must contain zero external URLs');
     });
   } finally {
     serverProc.kill();

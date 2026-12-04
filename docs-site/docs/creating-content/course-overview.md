@@ -41,5 +41,5 @@ You can list **one or multiple target systems** inside a single credentials card
 2. Fill in **Target System** (formatted as `.ui-target`), **Username** and **Password** (formatted as `.cmd-inline`), and optional **Role / IP / Details**.
 
 :::tip Quick Start with Pre-Made Templates
-Open **Templates & Button Guide → Pre-Made Templates** and apply **Course Overview & Instructional Purpose** or **Multi-System VM Credentials** to populate a ready-to-edit overview in one click.
+Open the **Profile menu (`Account ▾`) → Templates & Button Guide → Pre-Made Templates** and apply **Course Overview & Instructional Purpose** or **Multi-System VM Credentials** to populate a ready-to-edit overview in one click. Use **`+ Insert ▾`** in the sticky toolbar or the **pop-out** icon on heavy sections (banner, data tables) to focus without losing sight of the preview.
 :::

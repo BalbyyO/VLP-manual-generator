@@ -5,7 +5,7 @@ title: Introduction
 
 # Welcome to VLP Manual Generator
 
-**VLP Manual HTML Formatter & XML Builder** (`v0.3.7-beta`) is a self-contained, 100% air-gapped authoring studio built specifically for **VMware Lab Platform (VLP)** instructors and lab manual developers.
+**VLP Manual HTML Formatter & XML Builder** (`v0.4.0-beta`) is a self-contained, 100% air-gapped authoring studio built specifically for **VMware Lab Platform (VLP)** instructors and lab manual developers.
 
 ![VLP Manual Generator Dark Mode Workspace](/img/screenshots/03-workspace-dark-overview.png)
 

@@ -4,9 +4,10 @@
 
 | Version | Supported | Notes |
 | --- | --- | --- |
-| `0.3.x` (`beta 0.3.7`) | Yes | Current pre-release hardened non-root container (`alpine:3.24`, `nodejs >= 24.22.3-r0`, `brotli-libs >= 1.2.1-r0`, `libcrypto3/libssl3 >= 3.5.9-r1`, `zlib >= 1.4-r0`), HKDF-SHA256 `enc:v2:` crypto, server-enforced MFA & step-up auth, sandboxed preview, and `CVE-2026-111497` mitigation |
-| `0.3.6-beta` | Security fixes | Superseded by `0.3.7-beta` |
-| `0.3.5-beta` | Security fixes | Superseded by `0.3.7-beta` |
+| `0.4.x` (`beta 0.4.0`) | Yes | Current pre-release hardened non-root container (`alpine:3.24`, `nodejs 24.22.3-r0`, `brotli-libs 1.2.1-r0`, `libcrypto3/libssl3 3.5.10-r0`, `zlib 1.4-r0`, `busybox 1.37.0-r32`), HKDF-SHA256 `enc:v2:` crypto, server-enforced MFA & step-up auth, sandboxed preview, `CVE-2026-111497` mitigation, UI shell CSP/air-gap audit, and patched `docs-site` build (`cross-spawn >= 7.1.2`, `websocket-driver >= 0.8.3`, 0 `npm audit` findings) |
+| `0.3.7-beta` | Security fixes | Superseded by `0.4.0-beta` |
+| `0.3.6-beta` | Security fixes | Superseded by `0.4.0-beta` |
+| `0.3.5-beta` | Security fixes | Superseded by `0.4.0-beta` |
 | `0.2.x` (`beta 0.2.1`) | Security fixes | Superseded by `0.3.x` |
 | `main` | Yes | Active development branch |
 
@@ -45,6 +46,7 @@ Report vulnerabilities privately using **GitHub Security Advisories**:
    - **Blind Lookup Indexes**: Email and username uniqueness and sign-in resolution use keyed `HMAC-SHA256` blind indexes so plaintext PII never appears in `/data/users.json` or audit logs.
    - **Enforced MFA, Step-Up Auth & Session Hardening**: Admins can enforce `requireMfa` server-side (blocking workspace/API access until enrolled), disabling MFA or minting API keys requires `currentPassword` step-up verification, login TOTP codes are protected against replay within the 30-second window, and logout revokes the session token server-side via `sessionVersion`. Sessions use `HttpOnly; SameSite=Strict` cookies (plus `Secure` when TLS/`TRUST_PROXY=true` is active), `Origin`/`Sec-Fetch-Site` CSRF checks, bounded brute-force throttling (`HTTP 429`), strict `Content-Security-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, and `Referrer-Policy: no-referrer`.
    - **CVE-2026-111497 ("Node2Shell") & Scoped Payload Limits**: Compressed request bodies (`Content-Encoding` other than `identity`) are rejected with `HTTP 415` and `inflate: false` is set on all Express body parsers; unauthenticated `/api/auth/*` endpoints are capped at `64kb` while `100mb` payloads are strictly gated behind `requireActiveUser`.
+   - **CISA KEV & CVE.org Review (December 2026)**: Verified production container and dependency posture against recent KEV/CVE entries (`CVE-2026-123158` OpenSSH *SSHole* does not apply because OpenSSH is not installed in the runtime image; `CVE-2026-140240` `node-tar` is absent from the runtime image because `npm`/CLI tools are excluded from the final Alpine stage; `docs-site` build/dev advisories for `cross-spawn` and `websocket-driver` are patched to `0` `npm audit` findings via lockfile overrides).
    - **Per-User Workspace Isolation**: Each active account stores its autosaves, projects, and snapshots in `/data/users/<userId>/`, preventing concurrent authors from overwriting one another.
 
 3. **Filesystem, Image Upload & Decompression Controls (`server.js`, `public/vlp-formatter.js`)**

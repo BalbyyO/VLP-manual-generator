@@ -57,7 +57,7 @@ jobs:
             -v "$DATA_TMP:/data" \
             vlp-manual-generator:ci
           sleep 3
-          docker exec vlp-ci-test node -e "fetch('http://127.0.0.1:8080/api/health').then(r => r.json()).then(d => { if (!d.ok || d.version !== '0.3.7-beta') process.exit(1); console.log(d); })"
+          docker exec vlp-ci-test node -e "fetch('http://127.0.0.1:8080/api/health').then(r => r.json()).then(d => { if (!d.ok || d.version !== '0.4.0-beta') process.exit(1); console.log(d); })"
           # BusyBox ps (Alpine) has no -p flag: list pid,user and pick PID 1.
           PROC_USER=$(docker exec vlp-ci-test ps -o pid,user | awk '$1 == 1 {print $2}')
           echo "PID 1 user: $PROC_USER"

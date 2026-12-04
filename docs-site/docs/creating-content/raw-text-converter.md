@@ -60,5 +60,5 @@ Before you click **Append Steps** or **Replace Steps**, the converter validates 
 - **Non-Blocking Warnings** (auto-recovered cleanly): unclosed ```` ```term ```` fences (auto-closed at end of step), skipped empty step headers, or unbalanced `**UI**`, `` `cmd` ``, `[[Key]]`, or `[ui]...[/ui]` shortcuts.
 
 :::tip Built-in Guide Shortcut
-Click the **`?`** button right next to the converter title anytime to open the **Button Demo Guide** scrolled directly to the **Raw Text → Procedural Steps Converter** live demonstration card.
+Click **How it works** in the converter footer anytime to open the **Button Demo Guide** scrolled directly to the **Raw Text → Procedural Steps Converter** live demonstration card.
 :::

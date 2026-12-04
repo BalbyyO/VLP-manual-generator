@@ -6,12 +6,12 @@
 
 This application converts raw text, draft notes, and legacy `content.xml` chapters into standardized, light-and-dark-mode compatible HTML5 snippets (`</> Source` ready) or complete VLP `.zip` archives (`content.xml` + `images/`)—running 100% natively without AI tools or external internet access.
 
-## Release & Pre-Packaged Docker Image (`beta 0.3.7`)
+## Release & Pre-Packaged Docker Image (`beta 0.4.0`)
 
 - **Live Documentation Site (GitHub Pages)**: [https://balbyyo.github.io/VLP-manual-generator/](https://balbyyo.github.io/VLP-manual-generator/)
-- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.3.7-beta`)
-- **GitHub Release (`beta 0.3.7`)**: [v0.3.7-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta)
-- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.3.7-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.3.7-beta/vlp-manual-generator-0.3.7-beta.tar)
+- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.4.0-beta`)
+- **GitHub Release (`beta 0.4.0`)**: [v0.4.0-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.4.0-beta)
+- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.4.0-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.4.0-beta/vlp-manual-generator-0.4.0-beta.tar)
 
 ---
 
@@ -19,7 +19,8 @@ This application converts raw text, draft notes, and legacy `content.xml` chapte
 
 - **100% Native & Air-Gapped**: Deterministic formatting engine (`public/vlp-formatter.js`) with zero external CDNs, fonts, or AI dependencies.
 - **VLP Split-Screen Scaling & Light/Dark Contrast Isolation**: Master `<style>` uses `table-layout: fixed`, container queries (`@container vlp-manual`), and responsive image/code wrapping so screenshots and data tables fit cleanly inside VLP's 1/3 or 1/2 right-hand taskbar without horizontal clipping, while isolating Light Mode `.theme-light` / `clr-theme="light"` `.step-context` colors from OS dark-mode overrides.
-- **Dark-First UI + High-Contrast Light Mode**: Opens in **Dark Mode** by default for both the Studio UI and VLP Live Preview, with a single top-bar **Dark / Light** toggle and crisp high-contrast Light Mode styling across context boxes, modals, and tables.
+- **Redesigned Two-Pane Workspace, Collapsible Sidebar & Glass Surface (`v0.4.0-beta`)**: Compact header bar, drag-resizable and collapsible **Structure** sidebar (icon rail or hidden via `Ctrl+\`), drag-resizable/expandable **Preview** pane (`Ctrl+.`), optional translucent **Glass** surface toggle, single sticky formatting toolbar with **Insert** menu & **Syntax Help** drawer, collapsible accordion forms with **pop-out** wide editing panels, and compact step cards.
+- **Dark-First UI + High-Contrast Light Mode**: Opens in **Dark Mode** by default for both the Studio UI and VLP Live Preview, with an **Appearance** switcher (`Dark`/`Light` + `Glass`), high-contrast WCAG-checked tokens, and opaque dropdown menus.
 - **Unified Export Submenu (`Export ▾`)**: Consolidates **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, **Scope** (`Full Manual` / `Current Page`), and student document exports—standalone **`.pdf`** (pure binary PDF with inline screenshots), **Standalone `.html`** (with offline dark/light toggle and embedded base64 screenshots), **`.mdx` Markdown**, **`.rtf` Rich Text**, or browser **Print / Save PDF...**. Full Manual student exports render the **Course Overview** first, followed immediately by the **Contents** table and Chapter 1 across all four formats.
 - **Multi-User Local Accounts, Sessions & Admin Panel (<30 Concurrent Users)**:
   - **First-User Admin Bootstrap**: The first registered account (or `ADMIN_EMAIL` + `ADMIN_PASSWORD` environment variables) automatically becomes Administrator; subsequent accounts sign in or register according to Admin settings.
@@ -29,7 +30,7 @@ This application converts raw text, draft notes, and legacy `content.xml` chapte
   - **Defense-in-Depth Auth, HKDF Crypto & Sandboxed Previews**: Passwords hashed via async salted `scrypt` (`timingSafeEqual`), HKDF-SHA256 domain-separated `enc:v2:` AES-256-GCM PII & secret encryption (seamless `enc:v1:` migration), server-enforced MFA & step-up password checks, TOTP anti-replay, `sandbox="allow-same-origin"` preview isolation with deterministic active-script stripping, magic-byte image checks, `CVE-2026-111497` compressed-body blocking, and strict CSP/CSRF headers.
   - **Per-User Workspace Isolation + Shared Team Manuals**: Each user's autosave (`IndexedDB` + `/data/users/<id>/sessions/`) is isolated so up to 30 concurrent authors never overwrite each other, with optional publishing to **Shared Team Manuals**.
 - **Strict VLP Spec Compliance**: Implements the Master `<style>` block and layout rules from `vlp-manual-html-formatter.txt` (Course Overview `.course-overview`, Procedural Steps `.lab-wrapper`, `.purpose-card`, `.lab-note`, and semantic inline tags).
-- **Custom Color Theme Swatches Dropdown (Figma Color Combinations)**: Interactive top-bar swatch picker showing multi-dot color previews for all 8 Light/Dark-compatible palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, `Emerald & Mint`, `Royal Indigo & Violet`, `Amber Gold & Obsidian`, `Teal & Coral`, `Rose & Burgundy`, `Cyber Cyan & Neon Slate`) that restyle both the Editor UI and generated HTML `<style>` tokens.
+- **Custom Color Theme Swatches Dropdown (Figma Color Combinations)**: Preview-subbar swatch picker showing multi-dot color previews for all 8 Light/Dark-compatible palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, `Emerald & Mint`, `Royal Indigo & Violet`, `Amber Gold & Obsidian`, `Teal & Coral`, `Rose & Burgundy`, `Cyber Cyan & Neon Slate`) that restyle both the preview accent and generated HTML `<style>` tokens.
 - **Zoom-Safe Header & Responsive Pane Switcher**: Wrapping top bar plus automatic **Structure | Editor | Preview** tabs on narrow viewports or high browser zoom (`125%`–`200%`).
 - **Rich Text & Semantic Toolbar**: Bold (`Ctrl+B`), Italic (`Ctrl+I`), Underline (`Ctrl+U`), Strikethrough (`Ctrl+Shift+S`), Text Highlight, Bullet/Numbered Lists, plus `UI Target`, `Command`, and `Key Press`.
 - **Interactive Data Tables Everywhere**: Add structured `.vlp-data-table` grids inside individual **Steps**, **Chapters**, or **Overviews** (with optional titles, header rows, `+Row/+Col`), plus automatic table extraction when consolidating legacy Annex C XML chapters.
@@ -44,7 +45,7 @@ This application converts raw text, draft notes, and legacy `content.xml` chapte
 ## Visual Interface Tour
 
 ![VLP Manual HTML Formatter 3-Pane Dark Workspace](./docs-site/static/img/screenshots/03-workspace-dark-overview.png)
-*Main 3-pane studio in Dark Mode: Manual Structure tree (left), Course Overview editor & semantic toolbar (center), and Live VLP Preview (right).*
+*Redesigned `v0.4.0-beta` workspace in Dark Mode: compact top bar, collapsible Structure sidebar (left), sticky formatting toolbar & accordion Course Overview editor (center), and Live VLP Preview with color swatches (right).*
 
 ```mermaid
 flowchart LR
@@ -62,15 +63,13 @@ flowchart LR
 
 | Control | What It Does |
 | --- | --- |
-| **Saved (Browser & Disk)** badge | Confirms dual auto-save status (user-scoped `IndexedDB` + `/data/users/<id>/sessions/autosave.json`). |
-| **Undo** / **Redo** | Full edit history (`Ctrl+Z`, `Ctrl+Y` / `Ctrl+Shift+Z`) covering typing bursts, toolbar formatting, tables, credentials, steps, themes, and structural changes. |
-| **Color Theme Swatches** dropdown | Custom multi-dot swatch picker in the top bar for all 8 curated Light/Dark palettes (`Crimson & Slate`, `Cobalt & Electric Sky`, etc.). |
-| **Dark / Light** UI toggle | Dark-first toggle switching both the Studio UI and VLP Live Preview between **Dark** (default) and high-contrast **Light** mode. |
-| **Templates & Button Guide** | Opens the 3-tab modal (**Pre-Made Templates**, **What Every Button Does**, and **Reference Manuals** with **Load Annex B** / **Load Annex C**). Shows the **Button Demo Guide** automatically on startup unless **Do not show this guide automatically on startup** is checked. |
+| **Sidebar Toggle** (`Ctrl+\`) | Collapses or expands the left **Structure** sidebar (`Expanded` → `Icon Rail` → `Hidden`). |
+| **Ready / Saved badge** | Confirms dual auto-save status (user-scoped `IndexedDB` + `/data/users/<id>/sessions/autosave.json`). |
+| **Undo** / **Redo** | Full edit history (`Ctrl+Z`, `Ctrl+Y` / `Ctrl+Shift+Z`) covering typing bursts, toolbar formatting, tables, credentials, themes, and structural changes. |
+| **Dark / Light** & **Glass** switcher | Dark-first toggle switching Studio & Live Preview between **Dark** (default) and high-contrast **Light** mode, plus an optional translucent **Glass** surface style. |
 | **Import XML / ZIP** | Imports an existing VLP `content.xml` or `.zip` manual package (including `./images/*`). |
 | **Export ▾** submenu | Unified dropdown containing **Scope** (`Full Manual` / `Current Page`), **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, and student exports (`.pdf`, `.html`, `.mdx`, `.rtf`, **Print / Save PDF...**). |
-| **Report Bug** | Opens a pre-filled GitHub New Issue page (`v0.3.7-beta`, viewport, and theme info) directly from the top bar or **Account & Admin → About**. |
-| **Account / Admin Pill** | Opens the Open WebUI-style Settings & Admin panel (`Account`, **`My Projects`** for multi-manual workspaces, **`Sessions`** for private snapshots / Shared Team Manuals / `.json` backups, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`). |
+| **Profile / More Menu** (`Account ▾`) | Opens **Account & Settings** (`Account`, **`My Projects`**, **`Sessions`**, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`, `About`), **Templates & Button Guide**, **Syntax Help** drawer, **Report Bug** (`v0.4.0-beta`), and **Layout** shortcuts (`Ctrl+\`, `Ctrl+.`, Glass, Reset layout). |
 | **Mobile / Zoom Pane Tabs** (`Structure \| Editor \| Preview`) | Appears automatically on narrow screens (`<= 1024px`) or high browser zoom so each pane remains full-width and usable without horizontal clipping. |
 
 | Color Theme Swatches (8 Light/Dark Palettes) | Unified `Export ▾` Submenu (VLP XML/ZIP & Student Docs) |
@@ -79,33 +78,33 @@ flowchart LR
 
 ---
 
-### 2. Left Pane — Manual Structure Tree
+### 2. Left Pane — Collapsible & Resizable Structure Sidebar
 
-Mirrors the hierarchical `content.xml` structure (`Manual` → `Chapters` → `Step Pages`):
+Mirrors the hierarchical `content.xml` structure (`Manual` → `Chapters` → `Step Pages`) and collapses to an icon rail or hides completely (`Ctrl+\`):
 
-1. Set the **Manual Package Name** (e.g., `dsac.annexb.lab01`) and **Language** (`en`).
-2. Click **`+ Chapter`** to add a Level 1 chapter or **`+ Page`** to add a Level 2 procedural step page.
-3. Click any node in the tree to edit it. Badges show each page's active format:
+1. Expand **Package Settings** (collapsible accordion) to set the **Manual Package Name** (e.g., `dsac.annexb.lab01`) and **Language** (`en`) or check **Total Pages**.
+2. Use the header icons (or collapsed rail icons) to **`+ Chapter`** (Level 1 chapter), **`+ Page`** (Level 2 procedural step page), or **New blank manual**.
+3. Click any node in the tree to edit it (arrow keys also navigate rows). Badges show each page's active format:
    - `OVR` — Course Overview / Introduction (`.course-overview`)
    - `STP` — Procedural Steps Table (`.lab-wrapper`)
    - `RAW` — Preserved Legacy / Imported HTML
-4. Hover over a node to move it (`↑` / `↓`) or delete (`×`).
+4. Hover over a node and click **`⋯`** to **Move Up**, **Move Down**, or **Delete**.
 
 ---
 
-### 3. Center Pane — Hybrid Editor & Formatting Toolbar
+### 3. Center Pane — Accordion Editor, Sticky Toolbar & Insert Menu
 
 #### Switch Page Layout Mode
 Use the segmented control next to the node title:
-- **Course Overview**: Structured builder for Course Title (`<h1>`), Banner Image, Overview paragraphs, optional `<hr class="section-divider" />`, **Instructional Purpose Card** (`.purpose-card`), and **Target VM Credentials Card** (`.lab-note`).
-- **Procedural Steps**: Visual step-row builder (`.lab-table` with themed `.step-badge` counters), optional single merged indented **Step Context** (`.step-context`), **Data Tables** (`.vlp-data-table`), **Multi-System VM Credentials** (`.lab-note`), **Terminal Verification Output** (`.term-box`), and inline screenshots.
+- **Course Overview**: Collapsible accordion sections for Course Title (`<h1>`) & Banner Image (supports **pop-out** wide panel), Overview Paragraphs & Section Divider, Data Tables (with **pop-out** panel), **Instructional Purpose Card** (`.purpose-card`), and **Target VM Credentials Card** (`.lab-note`).
+- **Procedural Steps**: Compact collapsible step cards (`.lab-table` with themed `.step-badge` counters, one-line instruction summary, **`+ Add`** menu for **Context**, **Table**, **VM Creds**, **Terminal**, **Image**, plus **`↑`/`↓`/`⋯`** controls), alongside **Collapse all** / **Expand all**.
 - **Raw / Imported**: Preserves imported/custom HTML verbatim until you click **Convert Page to Procedural Steps** or **Convert Page to Course Overview**.
 
 ![Procedural Steps Editor and Live Preview](./docs-site/static/img/screenshots/05-procedural-steps-editor.png)
-*Procedural Steps editor showcasing inline semantic pills, indented shaded `.step-context` blocks, multi-system VM credentials, and real-time VLP Dark Mode preview.*
+*Procedural Steps editor showcasing the single sticky toolbar, collapsible step cards, inline screenshots, and real-time VLP Dark Mode preview.*
 
-#### Apply Rich Text & Semantic Formatting (Toolbar, Shortcuts, or Markup)
-Highlight text inside any editor box (including table cells) and click a toolbar button or press a keyboard shortcut. Clicking **`?`** next to any button opens a live Light/Dark demonstration:
+#### Apply Rich Text & Semantic Formatting (Sticky Toolbar, Insert Menu & Syntax Help)
+Highlight text inside any editor box (including table cells) and click a toolbar button or press a keyboard shortcut. Hover tooltips and the **Syntax Help** drawer (`?` in the toolbar or via the profile menu) provide shortcuts and one-click jumps into the **Button Demo Guide**:
 
 | Toolbar Button | HTML Output | Shortcut / Markup | Use For |
 | --- | --- | --- | --- |
@@ -115,6 +114,7 @@ Highlight text inside any editor box (including table cells) and click a toolbar
 | **B / I / U / S** | `<strong>`, `<em>`, `<u>`, `<s>` | `Ctrl+B`, `Ctrl+I`, `Ctrl+U`, `Ctrl+Shift+S` | Bold, italic, underline, strikethrough formatting |
 | **Mark** | `<mark class="vlp-highlight">...</mark>` | Toolbar button | Theme-tinted inline text highlighting |
 | **• List / 1. List** | `<ul><li>...</li></ul>`, `<ol>...</ol>` | Toolbar button | Bullet and numbered lists with dark-mode transparency |
+| **+ Insert ▾** | Page/step blocks | Sticky toolbar dropdown | Jump to or add Overview/Steps blocks (Banner, Tables, Divider, Purpose, VM Creds, Step Row, Context, Terminal, Image) |
 
 > **Note:** Formatting is strictly deterministic—plain text is never auto-tagged unless you apply a toolbar button, keyboard shortcut, or explicit markup.
 
@@ -122,7 +122,7 @@ Highlight text inside any editor box (including table cells) and click a toolbar
 *Built-in **What Every Button Does** guide with live Light/Dark previews, HTML tag signatures, and keyboard shortcuts.*
 
 #### Convert Raw Text into Steps
-In **Procedural Steps** mode, the **Raw Text → Procedural Steps Converter (Native, No AI)** starts **hidden by default**—click **Show Converter** when needed (or click **`?`** beside its title to open the explanation and live preview inside the **Button Demo Guide**):
+In **Procedural Steps** mode, the **Raw Text → Procedural Steps Converter (Native, No AI)** starts **hidden by default**—click **Show Converter** when needed (or click **How it works** inside its footer to open the explanation inside the **Button Demo Guide**):
 
 ```text
 1. Click **Start**, type `gpedit.msc`, and press [[Enter]].
@@ -135,7 +135,7 @@ Context: Opening the Local Group Policy Editor for baseline firewall setup.
 - Click **Replace Steps** or **Append Steps**—exact wording is preserved, and `Context:` lines automatically populate the indented shaded `.step-context` block.
 
 #### Consolidate Legacy XML Chapters (Annex C Demo)
-1. Open **Templates & Button Guide** → **Reference Manuals** and click **Load Annex C**.
+1. Open the profile menu (`Account ▾`) → **Templates & Button Guide** → **Reference Manuals** and click **Load Annex C**.
 2. Select any Level 1 Chapter node (such as `Configuring DCUI (Direct Console User Interface)`).
 3. Click **Consolidate Chapter Steps into VLP Table** in the amber banner.
 4. All child micro-steps are cleaned of Word/Office inline styles and zero-width characters, screenshots are mapped 1-to-1 inline inside step cells, and the chapter is standardized into a single `.lab-wrapper` table page.
@@ -149,10 +149,12 @@ Context: Opening the Local Group Policy Editor for baseline firewall setup.
 
 ---
 
-### 4. Right Pane — Live VLP Preview & Export
+### 4. Right Pane — Resizable Live VLP Preview & Export
+
+The preview pane can be drag-resized, expanded to full width, or collapsed to a compact rail (`Ctrl+.`):
 
 1. Toggle **Live VLP Preview** (updates in-place without jumping back to the top while typing), **HTML (`</>` Source)**, or **Node XML** tabs.
-2. Switch **Light Mode** ↔ **VLP Dark Mode** to verify contrast against VMware Clarity dark selectors and isolated `.theme-light` Light Mode rules.
+2. Pick one of the 8 **Color Theme Swatches** right in the preview toolbar and switch **Light Mode** ↔ **VLP Dark Mode** to verify contrast against VMware Clarity dark selectors and isolated `.theme-light` Light Mode rules.
 3. Use the **VLP Ratio** preview selector (`Auto (100%)`, `VLP 1/3 Taskbar (360px)`, `VLP 1/2 Split (520px)`, `Desktop (900px)`) to verify dynamic image, table (`table-layout: fixed`), and code-block scaling inside VLP's right-hand Split-Screen manual pane.
 4. Choose how images appear in copied HTML via **Copied HTML Images**:
    - `./images/<uuid>.png (VLP Standard)` — for VLP XML/ZIP manual packages
@@ -166,7 +168,7 @@ Context: Opening the Local Group Policy Editor for baseline firewall setup.
 
 ### 5. Multi-Manual Workspaces (`My Projects`), Local Accounts & Offline MFA
 
-Open the **Account / Admin** pill in the top-right corner to switch between multiple manuals in **My Projects** (each active project auto-saves every edit and screenshot so you can pick up right where you left off), manage private snapshots and **Shared Team Manuals** in **Sessions**, or configure local users, groups, and **Offline TOTP MFA** in the Admin Panel.
+Open the profile pill (`Account ▾`) in the top-right corner and choose **Account & Settings** to switch between multiple manuals in **My Projects** (each active project auto-saves every edit and screenshot so you can pick up right where you left off), manage private snapshots and **Shared Team Manuals** in **Sessions**, or configure local users, groups, and **Offline TOTP MFA** in the Admin Panel.
 
 ![My Projects Multi-Manual Workspace](./docs-site/static/img/screenshots/11-my-projects.png)
 *Per-user **My Projects** tab: save multiple manuals, switch freely, and resume any project from its last auto-saved state.*
@@ -225,20 +227,20 @@ docker compose up -d
 
 Open **`http://localhost:8080`** in your browser. On first launch, create the Administrator account (or configure `ADMIN_EMAIL` / `ADMIN_PASSWORD`). User accounts, encrypted PII, sessions, and uploaded screenshots persist across container restarts in `./data` (mapped to `/data` inside the container).
 
-### Option 2: Air-Gapped Transfer (`beta 0.3.7` Tarball)
+### Option 2: Air-Gapped Transfer (`beta 0.4.0` Tarball)
 
-Download `vlp-manual-generator-0.3.7-beta.tar` from the [**beta 0.3.7** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.3.7-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
+Download `vlp-manual-generator-0.4.0-beta.tar` from the [**beta 0.4.0** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.4.0-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
 
 ```bash
-docker load -i vlp-manual-generator-0.3.7-beta.tar
-docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta
+docker load -i vlp-manual-generator-0.4.0-beta.tar
+docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta
 ```
 
 To build and export the tarball yourself from source:
 
 ```bash
-docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta .
-docker save -o vlp-manual-generator-0.3.7-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.3.7-beta
+docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta .
+docker save -o vlp-manual-generator-0.4.0-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta
 ```
 
 ### Option 3: Local Node.js & Automated Tests
@@ -248,6 +250,12 @@ npm install
 npm test
 npm start
 ```
+
+---
+
+## Contributors
+
+- **Paul ([@IDLAVS](https://github.com/IDLAVS))** — `v0.4.0-beta` UI/UX workspace redesign (compact top bar, collapsible/resizable panes, Glass surfaces, sticky toolbar + Insert menu + Syntax Help drawer, accordion/pop-out editor, high-contrast tokens) and CI non-root container check fix ([PR #3](https://github.com/BalbyyO/VLP-manual-generator/pull/3)).
 
 ---
 

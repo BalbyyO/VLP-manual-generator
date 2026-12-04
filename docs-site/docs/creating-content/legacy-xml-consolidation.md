@@ -17,7 +17,7 @@ VLP Manual Generator preserves imported HTML verbatim until you choose to standa
 2. Select either:
    - A VLP **`content.xml`** file, or
    - A complete VLP **`.zip`** archive containing `content.xml` and `images/*` (all images are extracted automatically to `/data/images/` and linked into the live preview).
-3. Want to practice first? Open **Templates & Button Guide → Reference Manuals** and load **Annex B** (formatted end-goal reference) or **Annex C** (4 chapters, 42 legacy micro-steps).
+3. Want to practice first? Open the **Profile menu (`Account ▾`) → Templates & Button Guide → Reference Manuals** and load **Annex B** (formatted end-goal reference) or **Annex C** (4 chapters, 42 legacy micro-steps).
 
 ## 1-Click Chapter Step Consolidation
 

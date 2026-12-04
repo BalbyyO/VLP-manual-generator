@@ -20,18 +20,18 @@ At the top of a Procedural Steps page:
 
 ## Adding & Organizing Steps
 
-Click **`+ Add Step`** in the sticky toolbar or **`+ Add Procedural Step`** at the bottom of the editor. Each step card supports:
+Click **`+ Insert ▾ → + Step Row`** in the sticky toolbar or **`+ Add Procedural Step`** at the bottom of the editor. Step cards stay compact when collapsed (one-line instruction preview) and expand when clicked (or use **Collapse all** / **Expand all**). Each step card supports:
 
 | Component | How to Add | Generated VLP Element |
 | --- | --- | --- |
 | **Instruction Body** | Type directly in the Step textarea | Main `<td>` cell next to `.step-badge` |
-| **Context Highlight** | Click **`+ Context`** inside the step or toolbar | Indented, theme-shaded `<div class="step-context">` (single merged box with no forced labels) |
-| **Step Data Table** | Click **`+ Table`** | Nested `<table class="vlp-data-table">` directly inside the step row |
-| **Step VM Credentials** | Click **`+ VM Creds`** | Nested `<div class="lab-note">` inside the step row (supports multiple VM systems) |
-| **Terminal Output** | Click **`+ Terminal`** | High-contrast `<div class="term-box">` with `.term-prompt`, command, and output lines |
-| **Inline Screenshots** | Click **`+ Image`**, drag & drop, or press **`Ctrl+V`** | `<img class="step-inline-img" />` mapped 1-to-1 inside the step cell |
+| **Context Highlight** | Click **`+ Add ▾ → Context`** inside the step or **`+ Insert ▾`** | Indented, theme-shaded `<div class="step-context">` (single merged box with no forced labels) |
+| **Step Data Table** | Click **`+ Add ▾ → Table`** | Nested `<table class="vlp-data-table">` directly inside the step row |
+| **Step VM Credentials** | Click **`+ Add ▾ → VM Creds`** | Nested `<div class="lab-note">` inside the step row (supports multiple VM systems) |
+| **Terminal Output** | Click **`+ Add ▾ → Terminal`** | High-contrast `<div class="term-box">` with `.term-prompt`, command, and output lines |
+| **Inline Screenshots** | Click **`+ Add ▾ → Image`**, drag & drop, or press **`Ctrl+V`** | `<img class="step-inline-img" />` mapped 1-to-1 inside the step cell |
 
-Use the **`↑`**, **`↓`**, and **`×`** controls on each step card header to reorder or remove steps. Step badge numbers update automatically.
+Use **`↑`**, **`↓`**, and **`⋯`** on each step card header to reorder, duplicate, or remove steps. Step badge numbers update automatically.
 
 ## Rich Text & Semantic Formatting Toolbar
 
