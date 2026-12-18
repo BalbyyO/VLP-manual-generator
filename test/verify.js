@@ -193,11 +193,11 @@ async function main() {
     assert(!/\beval\s*\(|new\s+Function\s*\(|javascript:/i.test(uiShellJs), 'ui-shell.js must not use eval, new Function, or javascript: URLs');
   });
 
-  await check('4c. v0.4.0-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
+  await check('4c. v0.4.1-beta UX: Streamlined Header, Bug Report, Dark-First Default, Custom Swatches, VLP Ratio, MFA QR, My Projects & Hidden Raw Converter', () => {
     const indexHtml = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
     const appJs = fs.readFileSync(path.join(rootDir, 'public', 'app.js'), 'utf8');
 
-    assert(indexHtml.includes('v0.4.0-beta'), 'index.html badge should display v0.4.0-beta');
+    assert(indexHtml.includes('v0.4.1-beta'), 'index.html badge should display v0.4.1-beta');
     assert(indexHtml.includes('data-owui-tab="projects"'), 'index.html user menu must include My Projects tab');
     assert(appJs.includes('buildCompactImageMap('), 'app.js must deduplicate & strip dataUrl bloat via buildCompactImageMap');
     assert(appJs.includes('parseJsonResponse('), 'app.js must safely parse non-JSON HTTP responses via parseJsonResponse');
@@ -432,7 +432,7 @@ async function main() {
       assert.strictEqual(h.status, 200);
       const healthJson = JSON.parse(h.body.toString());
       assert.strictEqual(healthJson.ok, true);
-      assert.strictEqual(healthJson.version, '0.4.0-beta');
+      assert.strictEqual(healthJson.version, '0.4.1-beta');
       assert(String(healthJson.issueUrl || '').includes('/issues/new'), '/api/health should expose GitHub issueUrl');
 
       const idx = await httpRequest(testPort, 'GET', '/');
@@ -1453,6 +1453,40 @@ async function main() {
         assert(uiShellJs.includes(key), 'ui-shell.js must persist presentation state only in ' + key);
       });
       assert(!/https?:\/\//i.test(uiShellJs), 'ui-shell.js must contain zero external URLs');
+    });
+
+    await check('14. v0.4.1-beta VLP Clarity Root-Size Isolation & Responsive Heading Scale', () => {
+      VLP.getColorThemes().forEach((theme) => {
+        const css = VLP.getMasterStyleBlock(theme.id);
+        assert(!/\d(?:\.\d+)?rem\b/i.test(css), 'Theme ' + theme.id + ' master CSS must not contain root-relative rem units');
+        assert(/\.course-overview\s*,\s*\.lab-wrapper\s*\{[\s\S]*?font-size:\s*15px\s*!important;/i.test(css), 'Base container must lock font-size: 15px !important');
+        assert(/\.course-overview\s+\.course-header\s+h1,\s*\.course-header\s+h1\s*\{[\s\S]*?font-size:\s*1\.45em\s*!important;[\s\S]*?line-height:\s*1\.25\s*!important;[\s\S]*?margin:\s*0 0 12px 0\s*!important;/i.test(css), 'Course header h1 must lock em font-size, line-height, and margin with !important');
+        assert(/\.lab-wrapper\s+\.lab-header\s+h3,\s*\.lab-header\s+h3\s*\{[\s\S]*?margin:\s*0\s*!important;[\s\S]*?font-size:\s*1\.2em\s*!important;[\s\S]*?line-height:\s*1\.3\s*!important;/i.test(css), 'Lab header h3 must lock em font-size, line-height, and margin with !important');
+        assert(/\.purpose-card\s+h2[\s\S]*?font-size:\s*1\.1em\s*!important;[\s\S]*?line-height:\s*1\.35\s*!important;[\s\S]*?margin:\s*0 0 10px 0\s*!important;/i.test(css), 'Callout h2 must lock em font-size, line-height, and margin with !important');
+
+        const containerBlockMatch = css.match(/@container\s+vlp-manual\s*\(max-width:\s*540px\)\s*\{([\s\S]*?\n  \})/);
+        const mediaBlockMatch = css.match(/@media\s*\(max-width:\s*560px\)\s*\{([\s\S]*?\n  \})/);
+        assert(containerBlockMatch && mediaBlockMatch, 'Narrow container and media query blocks must exist');
+        [containerBlockMatch[1], mediaBlockMatch[1]].forEach((blk, idx) => {
+          const scope = idx === 0 ? '@container 540px' : '@media 560px';
+          assert(/font-size:\s*14px\s*!important;/i.test(blk), scope + ' must lock wrapper font-size: 14px !important');
+          assert(/\.course-header\s+h1\s*\{[^}]*font-size:\s*1\.32em\s*!important;/i.test(blk), scope + ' must scale down h1');
+          assert(/\.lab-header\s+h3\s*\{[^}]*font-size:\s*1\.12em\s*!important;/i.test(blk), scope + ' must scale down h3');
+          assert(/\.purpose-card\s+h2[\s\S]*?font-size:\s*1\.05em\s*!important;/i.test(blk), scope + ' must scale down callout h2');
+        });
+      });
+
+      // Defensive round-trip parsing when VLP CKEditor adds inline attributes onto h1/h2/h3
+      const ovWithAttrs = '<div class="course-overview"><div class="course-header"><h1 class="clr-test" style="font-size: 2rem;">CLRTITLE</h1></div><p>Intro</p><div class="purpose-card"><h2 data-x="1">PURPOSE TITLE</h2><p>Body</p></div></div>';
+      const parsedOv = VLP.parseHtmlToNodeState(ovWithAttrs, 'Overview', []);
+      assert.strictEqual(parsedOv.mode, 'overview');
+      assert.strictEqual(parsedOv.overview.courseTitle, 'CLRTITLE');
+      assert.strictEqual(parsedOv.overview.purposeTitle, 'PURPOSE TITLE');
+
+      const stWithAttrs = '<div class="lab-wrapper"><div class="lab-header"><h3 style="font-size: 2rem;">SECTION TITLE</h3></div><table class="lab-table"><tbody><tr><td>1</td><td>Do step</td></tr></tbody></table></div>';
+      const parsedSt = VLP.parseHtmlToNodeState(stWithAttrs, 'Steps', []);
+      assert.strictEqual(parsedSt.mode, 'steps');
+      assert.strictEqual(parsedSt.stepsData.sectionTitle, 'SECTION TITLE');
     });
   } finally {
     serverProc.kill();

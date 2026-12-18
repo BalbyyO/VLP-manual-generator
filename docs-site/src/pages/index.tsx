@@ -16,8 +16,8 @@ type FeatureItem = {
 };
 
 const DOCKER_QUICK_START = [
-  'docker pull ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta',
-  'docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta',
+  'docker pull ghcr.io/balbyyo/vlp-manual-generator:0.4.1-beta',
+  'docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.4.1-beta',
 ].join('\n');
 
 const FEATURES: FeatureItem[] = [
@@ -82,7 +82,7 @@ function HomepageHeader() {
       <div className={`container ${styles.heroInner}`}>
         <div className={styles.eyebrow}>
           <span className={styles.eyebrowDot} aria-hidden="true" />
-          <span>v0.4.0-beta &middot; Air-Gapped VLP Authoring Studio</span>
+          <span>v0.4.1-beta &middot; Air-Gapped VLP Authoring Studio</span>
         </div>
         <Heading as="h1" className={styles.heroTitle}>
           {siteConfig.title}
@@ -110,12 +110,12 @@ function HomepageHeader() {
               <span />
               <span />
             </span>
-            <span className={styles.chromeTitle}>localhost:8080 &middot; VLP Manual HTML Formatter (v0.4.0-beta)</span>
+            <span className={styles.chromeTitle}>localhost:8080 &middot; VLP Manual HTML Formatter (v0.4.1-beta)</span>
           </div>
           <img
             className={styles.previewImg}
             src={previewSrc}
-            alt="VLP Manual HTML Formatter v0.4.0-beta redesigned workspace with collapsible Structure sidebar, accordion editor, and live VLP Dark Mode preview"
+            alt="VLP Manual HTML Formatter v0.4.1-beta workspace with collapsible Structure sidebar, accordion editor, and live VLP Dark Mode preview"
           />
         </div>
       </div>

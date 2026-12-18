@@ -332,7 +332,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: inherit !important;
     line-height: 1.65;
-    font-size: 15px;
+    font-size: 15px !important;
     width: 100%;
     max-width: 900px;
     margin: 0 auto;
@@ -368,20 +368,22 @@
 
   .course-header {
     text-align: center;
-    margin-bottom: 1.5rem;
+    margin-bottom: 16px;
   }
 
+  .course-overview .course-header h1,
   .course-header h1 {
-    font-size: 2rem;
-    font-weight: 800;
+    font-size: 1.45em !important;
+    line-height: 1.25 !important;
+    font-weight: 800 !important;
     color: var(--vlp-accent-red) !important;
-    margin: 0 0 1rem 0;
-    letter-spacing: -0.025em;
+    margin: 0 0 12px 0 !important;
+    letter-spacing: -0.02em;
   }
 
   .banner-container {
     text-align: center;
-    margin: 1.25rem 0 1.75rem 0;
+    margin: 14px 0 20px 0;
   }
 
   .banner-img {
@@ -395,19 +397,21 @@
     border: 0;
     height: 1px;
     background-color: var(--vlp-border);
-    margin: 2rem 0 1.5rem 0;
+    margin: 22px 0 18px 0;
   }
 
   .lab-header {
     border-left: 4px solid var(--vlp-accent-red);
     padding-left: 12px;
-    margin-bottom: 1rem;
+    margin: 0 0 14px 0;
   }
 
+  .lab-wrapper .lab-header h3,
   .lab-header h3 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
+    margin: 0 !important;
+    font-size: 1.2em !important;
+    line-height: 1.3 !important;
+    font-weight: 700 !important;
     color: var(--vlp-accent-red) !important;
   }
 
@@ -418,23 +422,27 @@
     border: 1px solid var(--vlp-card-border) !important;
     border-left: 5px solid var(--vlp-accent-red) !important;
     border-radius: 6px;
-    padding: 1.15rem 1.35rem;
-    margin: 1.25rem 0;
+    padding: 16px 18px;
+    margin: 16px 0;
     color: inherit !important;
   }
 
   .lab-table td .lab-note {
     margin: 10px 0 4px 0;
-    padding: 0.9rem 1.15rem;
+    padding: 12px 15px;
   }
 
+  .course-overview .purpose-card h2,
   .purpose-card h2,
+  .course-overview .lab-note h2,
+  .lab-wrapper .lab-note h2,
   .lab-note h2,
   .lab-note > strong {
-    font-size: 1.15rem;
-    font-weight: 700;
+    font-size: 1.1em !important;
+    line-height: 1.35 !important;
+    font-weight: 700 !important;
     color: var(--vlp-accent-red) !important;
-    margin: 0 0 0.65rem 0;
+    margin: 0 0 10px 0 !important;
     display: block;
   }
 
@@ -515,7 +523,7 @@
 
   .vlp-table-title {
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.92em !important;
     color: var(--vlp-accent-red) !important;
     margin: 12px 0 4px 0;
   }
@@ -550,7 +558,7 @@
     background-color: var(--vlp-th-bg) !important;
     color: inherit !important;
     text-transform: uppercase;
-    font-size: 0.75rem;
+    font-size: 0.78em !important;
     letter-spacing: 0.05em;
     padding: 10px 14px;
     text-align: left;
@@ -587,7 +595,7 @@
     background-color: var(--vlp-accent-red) !important;
     color: #ffffff !important;
     border-radius: 50%;
-    font-size: 0.85rem;
+    font-size: 0.85em !important;
     font-weight: bold;
   }
 
@@ -645,7 +653,7 @@
     border: 1px solid var(--vlp-cmd-border) !important;
     border-radius: 6px;
     font-family: ui-monospace, Menlo, Monaco, Consolas, monospace !important;
-    font-size: 0.85rem;
+    font-size: 0.86em !important;
     padding: 10px 14px;
     margin-top: 8px;
     line-height: 1.5;
@@ -661,7 +669,7 @@
     border-left: 4px solid var(--vlp-accent-red) !important;
     padding: 10px 14px;
     margin: 10px 0 6px 14px;
-    font-size: 0.92rem;
+    font-size: 0.94em !important;
     border-radius: 0 6px 6px 0;
     color: var(--vlp-context-text) !important;
     font-weight: 500;
@@ -687,8 +695,39 @@
 
   @container vlp-manual (max-width: 540px) {
     .course-overview,
-    .lab-wrapper {
-      font-size: 14px;
+    .lab-wrapper,
+    .course-overview > p,
+    .course-overview > ul,
+    .course-overview > ol,
+    .lab-wrapper > p,
+    .lab-wrapper > ul,
+    .lab-wrapper > ol,
+    .course-header,
+    .lab-header,
+    .purpose-card,
+    .lab-note,
+    .lab-table,
+    .vlp-data-table {
+      font-size: 14px !important;
+    }
+
+    .course-overview .course-header h1,
+    .course-header h1 {
+      font-size: 1.32em !important;
+    }
+
+    .lab-wrapper .lab-header h3,
+    .lab-header h3 {
+      font-size: 1.12em !important;
+    }
+
+    .course-overview .purpose-card h2,
+    .purpose-card h2,
+    .course-overview .lab-note h2,
+    .lab-wrapper .lab-note h2,
+    .lab-note h2,
+    .lab-note > strong {
+      font-size: 1.05em !important;
     }
 
     .lab-table th,
@@ -719,8 +758,39 @@
 
   @media (max-width: 560px) {
     .course-overview,
-    .lab-wrapper {
-      font-size: 14px;
+    .lab-wrapper,
+    .course-overview > p,
+    .course-overview > ul,
+    .course-overview > ol,
+    .lab-wrapper > p,
+    .lab-wrapper > ul,
+    .lab-wrapper > ol,
+    .course-header,
+    .lab-header,
+    .purpose-card,
+    .lab-note,
+    .lab-table,
+    .vlp-data-table {
+      font-size: 14px !important;
+    }
+
+    .course-overview .course-header h1,
+    .course-header h1 {
+      font-size: 1.32em !important;
+    }
+
+    .lab-wrapper .lab-header h3,
+    .lab-header h3 {
+      font-size: 1.12em !important;
+    }
+
+    .course-overview .purpose-card h2,
+    .purpose-card h2,
+    .course-overview .lab-note h2,
+    .lab-wrapper .lab-note h2,
+    .lab-note h2,
+    .lab-note > strong {
+      font-size: 1.05em !important;
     }
 
     .lab-table th,
@@ -1977,7 +2047,7 @@
   }
 
   function parseLabNoteHtml(noteInnerHtml) {
-    const h2M = noteInnerHtml.match(/<h2>([\s\S]*?)<\/h2>/i);
+    const h2M = noteInnerHtml.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
     const title = h2M ? stripTagsToCleanInline(h2M[1]) : 'Target VM Credentials';
     const entryChunks = [];
     const entryRe = /<div\s+class=["']lab-note-entry["'][^>]*>([\s\S]*?)<\/div>/gi;
@@ -2093,7 +2163,7 @@
     // 1. Course Overview format (.course-overview)
     if (/<div\s+class=["']course-overview["'][^>]*>/i.test(html)) {
       const data = createDefaultOverviewData();
-      const h1Match = html.match(/<div\s+class=["']course-header["'][^>]*>[\s\S]*?<h1>([\s\S]*?)<\/h1>[\s\S]*?<\/div>/i);
+      const h1Match = html.match(/<div\s+class=["']course-header["'][^>]*>[\s\S]*?<h1\b[^>]*>([\s\S]*?)<\/h1>[\s\S]*?<\/div>/i);
       if (h1Match) data.courseTitle = stripTagsToCleanInline(h1Match[1]);
 
       const bannerMatch = html.match(/<div\s+class=["']banner-container["'][^>]*>[\s\S]*?<img\b([^>]*)>[\s\S]*?<\/div>/i);
@@ -2109,7 +2179,7 @@
       const purposeBlocks = extractDivBlocksByClass(html, 'purpose-card');
       if (purposeBlocks.length > 0) {
         data.purposeEnabled = true;
-        const pH2 = purposeBlocks[0].inner.match(/<h2>([\s\S]*?)<\/h2>/i);
+        const pH2 = purposeBlocks[0].inner.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i);
         if (pH2) data.purposeTitle = stripTagsToCleanInline(pH2[1]);
         const pList = [];
         const pRe = /<p[^>]*>([\s\S]*?)<\/p>/gi;
@@ -2157,7 +2227,7 @@
     const hasCustomNonSpec = /<(?:div)\s+class=["'](?:ref-gallery|verify-card|remed-card)["']/i.test(html);
     if (/<div\s+class=["']lab-wrapper["'][^>]*>/i.test(html) && /<table\s+class=["']lab-table["']/i.test(html) && !hasCustomNonSpec) {
       const data = createDefaultStepsData();
-      const h3Match = html.match(/<div\s+class=["']lab-header["'][^>]*>[\s\S]*?<h3>([\s\S]*?)<\/h3>[\s\S]*?<\/div>/i);
+      const h3Match = html.match(/<div\s+class=["']lab-header["'][^>]*>[\s\S]*?<h3\b[^>]*>([\s\S]*?)<\/h3>[\s\S]*?<\/div>/i);
       if (h3Match) data.sectionTitle = stripTagsToCleanInline(h3Match[1]);
 
       const beforeTable = html.split(/<table\s+class=["']lab-table["']/i)[0] || '';
@@ -2845,7 +2915,7 @@
         tagPreview: '<div class="course-header"><h1>...</h1></div>',
         summary: 'Centered bold accent H1 banner heading at the top of a Course Overview or Introduction page.',
         whenToUse: 'Use at the top of a manual root page or standalone course introduction.',
-        demoHtml: '<div class="course-header" style="margin-bottom:0.5rem;"><h1>WINDOWS SERVER 2022</h1></div>'
+        demoHtml: '<div class="course-header" style="margin-bottom:8px;"><h1>WINDOWS SERVER 2022</h1></div>'
       },
       {
         id: 'banner-img',
@@ -2855,7 +2925,7 @@
         tagPreview: '<div class="banner-container"><img class="banner-img" ... /></div>',
         summary: 'Responsive rounded hero graphic centered beneath the Course Header.',
         whenToUse: 'Use for a lab banner or architecture illustration on an overview page.',
-        demoHtml: '<div class="banner-container" style="margin:0.25rem 0;"><img class="banner-img" src="./assets/banner-sample.svg" alt="Banner Preview" style="max-height:110px;" /></div>'
+        demoHtml: '<div class="banner-container" style="margin:4px 0;"><img class="banner-img" src="./assets/banner-sample.svg" alt="Banner Preview" style="max-height:110px;" /></div>'
       },
       {
         id: 'section-divider',
@@ -2865,7 +2935,7 @@
         tagPreview: '<hr class="section-divider" />',
         summary: 'Subtle horizontal rule separating narrative overview text from callout cards.',
         whenToUse: 'Place between introductory paragraphs and the Instructional Purpose or Credentials card.',
-        demoHtml: '<hr class="section-divider" style="margin:0.75rem 0;" />'
+        demoHtml: '<hr class="section-divider" style="margin:12px 0;" />'
       },
       {
         id: 'purpose-card',
@@ -2875,7 +2945,7 @@
         tagPreview: '<div class="purpose-card"><h2>INSTRUCTIONAL PURPOSE</h2>...</div>',
         summary: 'Adaptive translucent callout box reserved for Instructional Purpose at the start of a manual.',
         whenToUse: 'At the beginning of a manual to explain course objectives and training audience.',
-        demoHtml: '<div class="purpose-card" style="margin:0.25rem 0;"><h2>INSTRUCTIONAL PURPOSE</h2><p>Explains why this annex exists and what students will master.</p></div>'
+        demoHtml: '<div class="purpose-card" style="margin:4px 0;"><h2>INSTRUCTIONAL PURPOSE</h2><p>Explains why this annex exists and what students will master.</p></div>'
       },
       {
         id: 'lab-note',
@@ -2885,7 +2955,7 @@
         tagPreview: '<div class="lab-note"><h2>Target VM Credentials</h2><ul>...</ul></div>',
         summary: 'Adaptive callout box supporting single or multiple target VM systems on Overviews, Step headers, and inside individual Steps.',
         whenToUse: 'Use whenever introducing one or more virtual machines and their login credentials.',
-        demoHtml: '<div class="lab-note" style="margin:0.25rem 0;"><h2>Target VM Credentials</h2><div class="lab-note-entry"><ul><li><strong>Target System:</strong> <span class="ui-target">NDSACDC01</span></li><li><strong>Username:</strong> <code class="cmd-inline">xadministrator</code></li><li><strong>Password:</strong> <code class="cmd-inline">M@rines1M@rines1</code></li></ul></div><div class="lab-note-entry"><ul><li><strong>Target System:</strong> <span class="ui-target">NDSACESXI01</span></li><li><strong>Username:</strong> <code class="cmd-inline">root</code></li><li><strong>Password:</strong> <code class="cmd-inline">M@rines1M@rines1</code></li></ul></div></div>'
+        demoHtml: '<div class="lab-note" style="margin:4px 0;"><h2>Target VM Credentials</h2><div class="lab-note-entry"><ul><li><strong>Target System:</strong> <span class="ui-target">NDSACDC01</span></li><li><strong>Username:</strong> <code class="cmd-inline">xadministrator</code></li><li><strong>Password:</strong> <code class="cmd-inline">M@rines1M@rines1</code></li></ul></div><div class="lab-note-entry"><ul><li><strong>Target System:</strong> <span class="ui-target">NDSACESXI01</span></li><li><strong>Username:</strong> <code class="cmd-inline">root</code></li><li><strong>Password:</strong> <code class="cmd-inline">M@rines1M@rines1</code></li></ul></div></div>'
       },
       {
         id: 'data-table',
@@ -2905,7 +2975,7 @@
         tagPreview: '<div class="lab-header"><h3>...</h3></div>',
         summary: 'Accent left-bordered H3 header introducing a procedural task page.',
         whenToUse: 'Top of every procedural step page inside .lab-wrapper.',
-        demoHtml: '<div class="lab-header" style="margin-bottom:0.25rem;"><h3>Access Server Manager and Configure Time</h3></div>'
+        demoHtml: '<div class="lab-header" style="margin-bottom:4px;"><h3>Access Server Manager and Configure Time</h3></div>'
       },
       {
         id: 'lab-table',

@@ -6,19 +6,19 @@
 
 This application converts raw text, draft notes, and legacy `content.xml` chapters into standardized, light-and-dark-mode compatible HTML5 snippets (`</> Source` ready) or complete VLP `.zip` archives (`content.xml` + `images/`)—running 100% natively without AI tools or external internet access.
 
-## Release & Pre-Packaged Docker Image (`beta 0.4.0`)
+## Release & Pre-Packaged Docker Image (`beta 0.4.1`)
 
 - **Live Documentation Site (GitHub Pages)**: [https://balbyyo.github.io/VLP-manual-generator/](https://balbyyo.github.io/VLP-manual-generator/)
-- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.4.0-beta`)
-- **GitHub Release (`beta 0.4.0`)**: [v0.4.0-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.4.0-beta)
-- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.4.0-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.4.0-beta/vlp-manual-generator-0.4.0-beta.tar)
+- **Container Registry Image (Pull Directly)**: `docker pull ghcr.io/balbyyo/vlp-manual-generator:latest` (also tagged `0.4.1-beta`)
+- **GitHub Release (`beta 0.4.1`)**: [v0.4.1-beta Release Page](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.4.1-beta)
+- **Direct Packaged Docker Image Download (`.tar`)**: [vlp-manual-generator-0.4.1-beta.tar](https://github.com/BalbyyO/VLP-manual-generator/releases/download/v0.4.1-beta/vlp-manual-generator-0.4.1-beta.tar)
 
 ---
 
 ## Key Features
 
 - **100% Native & Air-Gapped**: Deterministic formatting engine (`public/vlp-formatter.js`) with zero external CDNs, fonts, or AI dependencies.
-- **VLP Split-Screen Scaling & Light/Dark Contrast Isolation**: Master `<style>` uses `table-layout: fixed`, container queries (`@container vlp-manual`), and responsive image/code wrapping so screenshots and data tables fit cleanly inside VLP's 1/3 or 1/2 right-hand taskbar without horizontal clipping, while isolating Light Mode `.theme-light` / `clr-theme="light"` `.step-context` colors from OS dark-mode overrides.
+- **VLP Split-Screen Scaling, Clarity Root-Size Isolation & Contrast Preservation**: Master `<style>` uses container-relative `em`/`px` typography locks (`font-size` / `line-height` `!important` on `h1` Course Titles, `h3` Section Headers, and `h2` Callout Cards, scaling automatically below `540px`), `table-layout: fixed`, and container queries (`@container vlp-manual`) so headings, screenshots, and data tables stay proportionally sized inside VLP's VMware Clarity (`24px` root `rem`) split panes without overwhelming the pane or clipping horizontally, while isolating Light Mode `.theme-light` / `clr-theme="light"` `.step-context` colors from OS dark-mode overrides.
 - **Redesigned Two-Pane Workspace, Collapsible Sidebar & Glass Surface (`v0.4.0-beta`)**: Compact header bar, drag-resizable and collapsible **Structure** sidebar (icon rail or hidden via `Ctrl+\`), drag-resizable/expandable **Preview** pane (`Ctrl+.`), optional translucent **Glass** surface toggle, single sticky formatting toolbar with **Insert** menu & **Syntax Help** drawer, collapsible accordion forms with **pop-out** wide editing panels, and compact step cards.
 - **Dark-First UI + High-Contrast Light Mode**: Opens in **Dark Mode** by default for both the Studio UI and VLP Live Preview, with an **Appearance** switcher (`Dark`/`Light` + `Glass`), high-contrast WCAG-checked tokens, and opaque dropdown menus.
 - **Unified Export Submenu (`Export ▾`)**: Consolidates **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, **Scope** (`Full Manual` / `Current Page`), and student document exports—standalone **`.pdf`** (pure binary PDF with inline screenshots), **Standalone `.html`** (with offline dark/light toggle and embedded base64 screenshots), **`.mdx` Markdown**, **`.rtf` Rich Text**, or browser **Print / Save PDF...**. Full Manual student exports render the **Course Overview** first, followed immediately by the **Contents** table and Chapter 1 across all four formats.
@@ -69,7 +69,7 @@ flowchart LR
 | **Dark / Light** & **Glass** switcher | Dark-first toggle switching Studio & Live Preview between **Dark** (default) and high-contrast **Light** mode, plus an optional translucent **Glass** surface style. |
 | **Import XML / ZIP** | Imports an existing VLP `content.xml` or `.zip` manual package (including `./images/*`). |
 | **Export ▾** submenu | Unified dropdown containing **Scope** (`Full Manual` / `Current Page`), **Export VLP `content.xml`**, **Export VLP Package (`.zip`)**, and student exports (`.pdf`, `.html`, `.mdx`, `.rtf`, **Print / Save PDF...**). |
-| **Profile / More Menu** (`Account ▾`) | Opens **Account & Settings** (`Account`, **`My Projects`**, **`Sessions`**, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`, `About`), **Templates & Button Guide**, **Syntax Help** drawer, **Report Bug** (`v0.4.0-beta`), and **Layout** shortcuts (`Ctrl+\`, `Ctrl+.`, Glass, Reset layout). |
+| **Profile / More Menu** (`Account ▾`) | Opens **Account & Settings** (`Account`, **`My Projects`**, **`Sessions`**, `Data Controls`, `Users`, `Groups`, `Authentication`, `Security Audit`, `About`), **Templates & Button Guide**, **Syntax Help** drawer, **Report Bug** (`v0.4.1-beta`), and **Layout** shortcuts (`Ctrl+\`, `Ctrl+.`, Glass, Reset layout). |
 | **Mobile / Zoom Pane Tabs** (`Structure \| Editor \| Preview`) | Appears automatically on narrow screens (`<= 1024px`) or high browser zoom so each pane remains full-width and usable without horizontal clipping. |
 
 | Color Theme Swatches (8 Light/Dark Palettes) | Unified `Export ▾` Submenu (VLP XML/ZIP & Student Docs) |
@@ -227,20 +227,20 @@ docker compose up -d
 
 Open **`http://localhost:8080`** in your browser. On first launch, create the Administrator account (or configure `ADMIN_EMAIL` / `ADMIN_PASSWORD`). User accounts, encrypted PII, sessions, and uploaded screenshots persist across container restarts in `./data` (mapped to `/data` inside the container).
 
-### Option 2: Air-Gapped Transfer (`beta 0.4.0` Tarball)
+### Option 2: Air-Gapped Transfer (`beta 0.4.1` Tarball)
 
-Download `vlp-manual-generator-0.4.0-beta.tar` from the [**beta 0.4.0** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.4.0-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
+Download `vlp-manual-generator-0.4.1-beta.tar` from the [**beta 0.4.1** GitHub Release](https://github.com/BalbyyO/VLP-manual-generator/releases/tag/v0.4.1-beta) (or export locally with `docker save`), transfer it to your offline host, and run:
 
 ```bash
-docker load -i vlp-manual-generator-0.4.0-beta.tar
-docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta
+docker load -i vlp-manual-generator-0.4.1-beta.tar
+docker run -d --name vlp-manual-generator -p 8080:8080 -v vlp_data:/data ghcr.io/balbyyo/vlp-manual-generator:0.4.1-beta
 ```
 
 To build and export the tarball yourself from source:
 
 ```bash
-docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta .
-docker save -o vlp-manual-generator-0.4.0-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.4.0-beta
+docker build -t ghcr.io/balbyyo/vlp-manual-generator:0.4.1-beta .
+docker save -o vlp-manual-generator-0.4.1-beta.tar ghcr.io/balbyyo/vlp-manual-generator:0.4.1-beta
 ```
 
 ### Option 3: Local Node.js & Automated Tests

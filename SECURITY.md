@@ -4,10 +4,11 @@
 
 | Version | Supported | Notes |
 | --- | --- | --- |
-| `0.4.x` (`beta 0.4.0`) | Yes | Current pre-release hardened non-root container (`alpine:3.24`, `nodejs 24.22.3-r0`, `brotli-libs 1.2.1-r0`, `libcrypto3/libssl3 3.5.10-r0`, `zlib 1.4-r0`, `busybox 1.37.0-r32`), HKDF-SHA256 `enc:v2:` crypto, server-enforced MFA & step-up auth, sandboxed preview, `CVE-2026-111497` mitigation, UI shell CSP/air-gap audit, and patched `docs-site` build (`cross-spawn >= 7.1.2`, `websocket-driver >= 0.8.3`, 0 `npm audit` findings) |
-| `0.3.7-beta` | Security fixes | Superseded by `0.4.0-beta` |
-| `0.3.6-beta` | Security fixes | Superseded by `0.4.0-beta` |
-| `0.3.5-beta` | Security fixes | Superseded by `0.4.0-beta` |
+| `0.4.x` (`beta 0.4.1`) | Yes | Current pre-release hardened non-root container (`alpine:3.24`, `nodejs 24.24.0-r0`, `brotli-libs 1.2.1-r0`, `libcrypto3/libssl3 3.5.10-r0`, `zlib 1.4-r0`, `busybox 1.37.0-r35`), Clarity `24px` heading typography isolation, HKDF-SHA256 `enc:v2:` crypto, server-enforced MFA & step-up auth, sandboxed preview, `CVE-2026-111497` mitigation, UI shell CSP/air-gap audit, and patched `docs-site` build (`cross-spawn >= 7.1.2`, `websocket-driver >= 0.8.3`, 0 `npm audit` findings) |
+| `0.4.0-beta` | Security fixes | Superseded by `0.4.1-beta` |
+| `0.3.7-beta` | Security fixes | Superseded by `0.4.1-beta` |
+| `0.3.6-beta` | Security fixes | Superseded by `0.4.1-beta` |
+| `0.3.5-beta` | Security fixes | Superseded by `0.4.1-beta` |
 | `0.2.x` (`beta 0.2.1`) | Security fixes | Superseded by `0.3.x` |
 | `main` | Yes | Active development branch |
 
